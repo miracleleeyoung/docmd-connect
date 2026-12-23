@@ -108,6 +108,64 @@
       }
     }
   },
+  "weeklyRoundTripTokens": {
+    "files": [
+      "examples/weekly.docx",
+      "docs/weekly-revised.docx",
+      "examples/draft.md",
+      "examples/revised.md"
+    ],
+    "wordPart": "word/document.xml",
+    "normalization": "UTF-8, LF",
+    "tokenizer": "tiktoken 0.14.0 encode_ordinary",
+    "modelCalls": 0,
+    "o200k_base": {
+      "xmlInput": 3899,
+      "xmlOutput": 3902,
+      "xmlTotal": 7801,
+      "markdownInput": 278,
+      "markdownOutput": 281,
+      "markdownTotal": 559,
+      "reductionPct": 92.83
+    },
+    "cl100k_base": {
+      "xmlInput": 3889,
+      "xmlOutput": 3891,
+      "xmlTotal": 7780,
+      "markdownInput": 338,
+      "markdownOutput": 340,
+      "markdownTotal": 678,
+      "reductionPct": 91.29
+    }
+  },
+  "knownPhraseRead": {
+    "documents": 16,
+    "verifiedEdits": 16,
+    "fullRead": {
+      "limit": 8000,
+      "responses": 32
+    },
+    "keywordRead": {
+      "limit": 400,
+      "responses": 16
+    },
+    "unit": "docmd_read response tokens, compact JSON",
+    "tokenizer": "tiktoken 0.14.0 encode_ordinary",
+    "o200k_base": {
+      "fullRead": 118715,
+      "keywordRead": 5525,
+      "aggregateReductionPct": 95.35,
+      "medianReductionPct": 67.92,
+      "smallerResponses": 13
+    },
+    "cl100k_base": {
+      "fullRead": 158397,
+      "keywordRead": 7275,
+      "aggregateReductionPct": 95.41,
+      "medianReductionPct": 69.81,
+      "smallerResponses": 13
+    }
+  },
   "toolInput": {
     "toolDefinitions": {
       "o200k_base": 1335,
@@ -308,6 +366,8 @@
     }
   },
   "renders": {
+    "word-to-word.png": "1463965dd5374f82a63e9fc4a08a3733bee9cf5af9512f54b8ac12b0c34c992d",
+    "read-tokens.png": "c9053092309a115b9a0d367a4d3f72bdf9b9d1568a95d33f9596a622d33de6ae",
     "original-1.png": "f2450bbbd88a4fa1d5ad6502deacab961b104f9e31f50e1127a87e5bf7485504",
     "revised-1.png": "ddd13729c120e11fa1a2530260ef81ebbc9244bd82d23e7feef453e735e27e12",
     "plain-1.png": "73de99cbee45ba43ec1b76026487c749b91d898344fc8e6feaa967f9193db242",

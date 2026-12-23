@@ -15,7 +15,7 @@ from xml.etree import ElementTree
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_FILES = {
+REQUIRED_FILES = {
     ".editorconfig",
     ".gitattributes",
     ".gitignore",
@@ -27,6 +27,8 @@ ROOT_FILES = {
     "SECURITY.md",
     "cordis.patch.yml",
     "demo.mjs",
+    "examples/draft.md",
+    "examples/revised.md",
     "index.js",
     "mcp.mjs",
     "package.json",
@@ -43,6 +45,8 @@ EXTENSIONS = {
 }
 DOCS = {"examples/weekly.docx": "before", "docs/weekly-revised.docx": "after"}
 IMAGE_FILES = {
+    "word-to-word.png",
+    "read-tokens.png",
     "original-1.png",
     "revised-1.png",
     "plain-1.png",
@@ -93,14 +97,15 @@ def check_docx(raw):
 
 
 def check(files):
-    require(ROOT_FILES <= set(files), "Required source files are missing")
+    require(REQUIRED_FILES <= set(files), "Required source files are missing")
     require(len({k.casefold() for k in files}) == len(files), "Case-insensitive filename collision")
     reads = json.loads(files["examples/weekly-reads.json"])
     images = json.loads(files["docs/results.json"])["renders"]
     for name, raw in files.items():
         p = PurePosixPath(name)
         require(
-            name in ROOT_FILES or (len(p.parts) > 1 and p.suffix in EXTENSIONS.get(p.parts[0], ())),
+            name in REQUIRED_FILES
+            or (len(p.parts) > 1 and p.suffix in EXTENSIONS.get(p.parts[0], ())),
             "Unexpected file in public tree: " + name,
         )
         if p.suffix == ".docx":

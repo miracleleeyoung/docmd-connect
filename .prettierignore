@@ -5,3 +5,6 @@ coverage
 schemas/*.json
 docs/results.json
 examples/weekly.json
+# Preserve the measured Markdown payloads exactly.
+examples/draft.md
+examples/revised.md

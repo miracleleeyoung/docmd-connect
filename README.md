@@ -1,91 +1,155 @@
 # DocMD Connect
 
-[English](docs/english.md) · [工具参数](docs/tools.md) · [验证结果与限制](docs/verification.md) · [参与开发](CONTRIBUTING.md)
+**Word 进，Word 出。AI 改稿更省 Token。**
 
-让 AI 按原文、行名和列名更新 Word，保留原件，另存一份可继续编辑的 `.docx`。
+[English](docs/english.md) · [改稿对照](#周报改稿实测) · [试跑样例](#试跑样例) · [接入 AI](#接入你的-ai) · [工具参数](docs/tools.md)
 
-> 把周报中第二批的待复核数量从 6 改成 2，其他数字保持不变。
+> 按这周的台账更新上周的 Word 周报。改好正文、表格和预计工时，沿用原来的排版，给我一份能继续编辑的 Word。
 
-客户端可把这句话转换成一次 `docmd_edit` 调用。工具会核对原值。遇到行名重复、旧值不符或目标不明确时，整批操作停止。
+**DocMD 把 Word 的文字和格式分开。** AI 只读写精简的 Markdown，省去反复处理字体、行距和表格边框等排版标记的 Token。DocMD 在本机把改稿写回一份新的 `.docx`，原件保持不变。
 
-**开源范围**　本仓库以 [MIT](LICENSE) 提供 DeepSeek Harness 插件、Agent Skill、本地 MCP 服务、CLI、函数定义、测试和模拟周报。适配器不内置模型，不需要 DocMD API 密钥。
+[![Word 原稿导出为 Markdown 交给 AI 改写，格式留在本地，回写生成 Word 新稿。周报的正文 XML 读写合计 7,801 Token，Markdown 合计 559 Token。](docs/word-to-word.png)](docs/verification.md#同一份周报的读写对照)
 
-**运行条件**　使用 Node.js 22+ 即可查看接口、回放样例并运行公开测试。实际读写自己的 Word 需要另行取得 Windows x64 版 DocMD Engine。该引擎和桌面应用不随本仓库分发，当前未提供公开下载。安装插件不会自动下载引擎。
+[Word 原稿](examples/weekly.docx) → [AI 读入的 .md](examples/draft.md) → [AI 返回的 .md](examples/revised.md) → [Word 新稿](docs/weekly-revised.docx)
 
-## 先看真实结果
+同一份周报，完整读写 Word 正文 XML 需要 7,801 Token，改用 Markdown 只需 **559 Token，少了 92.83%**。这是预设改稿的文本计数。不同 AI 客户端处理附件的方式不同，实际费用还取决于提示词、工具和模型定价。[查看分项计数和复测方法](docs/verification.md#同一份周报的读写对照)
 
-| 原稿 | 按台账更新后 |
+**[试跑样例](#试跑样例)只需 Node.js 22+。** 读写自己的 Word 需要另外取得 Windows x64 版 DocMD Engine 1.1，目前暂无公开下载。
+
+## 周报改稿实测
+
+按[新台账](examples/ledger.csv)更新后，扫描完成率从 **80% 升至 92.5%**，待复核从 **12 份降至 5 份**。原来的公式 `n + 2` 仍可编辑，预计工时也从 14 小时改成了 7 小时。
+
+| [原稿 · 下载 Word](examples/weekly.docx) | [改稿 · 下载 Word](docs/weekly-revised.docx) |
 | --- | --- |
-| [![原周报](docs/original-1.png)](examples/weekly.docx) | [![修订周报](docs/revised-1.png)](docs/weekly-revised.docx) |
+| [![原周报，完成率 80%，待复核 12 份](docs/original-1.png)](examples/weekly.docx) | [![新周报，完成率 92.5%，待复核 5 份](docs/revised-1.png)](docs/weekly-revised.docx) |
 
-上图来自 Microsoft Word 实际渲染。下载 [原稿](examples/weekly.docx)、[修订稿](docs/weekly-revised.docx) 和 [台账](examples/ledger.csv)，或在本地浏览器打开 [交互对照页](docs/evidence.html)。可以试着把两批数据调换，观察总计正确时逐行检查如何发现错误。
+两张截图均由 Microsoft Word 实际渲染。这次更新改了 **5 处正文、8 个单元格**。修订稿仍是 1 页，表格仍为 5 行 4 列，页眉、页脚等 19 个正文外部件与原稿一致。
 
-## 没有引擎也可以验证
+**合计对了，每行就一定对吗？** 在本地打开[交互对照页](docs/evidence.html)，调换第一批和第三批的待复核数。合计仍是 5，样例的逐行台账检查会指出两处错误。
 
-在仓库根目录执行以下命令，无需安装 npm 依赖。
+## 把这段话发给你的 AI
+
+接入 DocMD 后，把 [weekly.docx](examples/weekly.docx) 和 [ledger.csv](examples/ledger.csv) 放在工作目录里，就可以这样说。
+
+> 用 DocMD 把 `weekly.docx` 导出成 Markdown。按 `ledger.csv` 更新三批数据、合计、完成率和预计工时。只改 Markdown，保留公式和表格结构。写回 `revised.docx`，核对每一行和正文里的数字，告诉我改了什么、哪些地方还需复核。
+
+| 你手头的任务 | 交给 AI 的内容 | DocMD 负责的步骤 |
+| --- | --- | --- |
+| 改一整份已有的 Word | 可编辑的 Markdown | 导出、按原格式回写、核验 |
+| 只改一句话或一个表格数字 | 关键词附近的片段 | [按需读取](docs/verification.md#按关键词读取)、核对旧值、预览并另存 |
+| 已有 Markdown，想交付 Word | 本地文件路径和排版要求 | 根据样式或可信模板新建 `.docx` |
+
+**适用边界**　已有 Word 请保留 `.docmd` 格式文件和 `.assets` 附件目录。长文重写仍可能改变分页、链接和公式。在 16 份文档的局部改稿对照中，Markdown 回写有 11 份通过全部 13 项检查，精确修改有 16 份通过。[查看具体差异](docs/verification.md)
+
+## 试跑样例
+
+下载仓库，在根目录运行下面这条命令。无需安装 npm 依赖、配置模型或填写密钥。
 
 ```sh
 npm run sample
+```
+
+```text
+正文 5 处，单元格 8 个，台账 3 批。
+共接收 120 份，已扫描 111 份，待复核 5 份。
+```
+
+这条命令核对两份 Word 的文件指纹，回放已保存的读取记录并比对台账。它不会生成新文件或调用 AI。
+
+<details>
+<summary>已有引擎，亲手跑一遍 Word → Markdown → Word</summary>
+
+在 PowerShell 中把第一行换成本机的可信引擎路径。这里直接使用仓库里的[预设改稿](examples/revised.md)代替 AI 回复，方便复现同一份结果。
+
+```powershell
+$env:DOCMD_CLI = 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'
+$tool = 'skills/docmd/scripts/docmd.mjs'
+node $tool export examples/weekly.docx build/draft.md
+node $tool apply examples/revised.md build/draft.docmd build/revised.docx
+node $tool verify build/draft.docmd examples/revised.md build/revised.docx
+```
+
+打开 `build/revised.docx` 查看结果。换成自己的原稿时，让 AI 修改导出的 `build/draft.md`，把后两条命令里的 `examples/revised.md` 换成该文件。输出文件已存在时请换一个新名称。
+
+</details>
+
+<details>
+<summary>独立检查 Word 或运行公开测试</summary>
+
+```sh
 npm test
 node skills/docmd/scripts/docmd.mjs schemas
 ```
 
-- `sample` 计算两份样例 Word 的 SHA-256，对照归档读取记录、[修改请求](examples/weekly.json) 和台账，核对 5 处正文、8 个单元格及 3 批数据。它只读样例，不生成新 Word。
-- `npm test` 检查工具参数、路径、安装行为、MCP 通信和错误处理。只需 Node.js。
-- 如有 Python 3.10+，可运行 `python -B -X utf8 test/check_weekly.py`。它直接解析两份 Word 的 XML，独立核对非目标内容和格式标记。
+如有 Python 3.10+，可以直接解析两份 Word 的 XML，核对文字、表格、公式和其他部件。
 
-## 已有本地引擎
-
-精确修改和片段读取需要 DocMD Engine 1.1。1.0 兼容原有导出、回写、验证和转换命令。请使用可信程序的实际绝对路径，保留完整运行目录。
-
-```powershell
-$env:DOCMD_CLI = 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'
-node skills/docmd/scripts/docmd.mjs status
-npm run demo
+```sh
+python -B -X utf8 test/check_weekly.py
 ```
 
-检查返回的 `precise` 是否为 `true`。`demo` 将原稿复制到新文件夹，执行真实修改并核对台账。若通过其他客户端调用，启动客户端的环境也需要能找到引擎。
+</details>
 
-### 选择接入方式
+## 接入你的 AI
 
-同一客户端选一个入口即可。
+先让启动客户端的环境能找到本地引擎。运行 `node skills/docmd/scripts/docmd.mjs status` 检查版本。选择下方任一入口，把权限限定到要处理的工作目录。
 
-| 入口 | 适用方式 | 安装或启动 |
-| --- | --- | --- |
-| DeepSeek Harness | 注册 8 个原生工具 | 在仓库根目录运行 `npm run pack:plugin`，再按下方安装 |
-| Agent Skill | 项目级指令及脚本 | `node setup.mjs skill --target codex --project 'C:\Work\Report'` |
-| MCP | 由客户端启动本地 stdio 进程 | `node setup.mjs mcp --root 'C:\Work\Report'` |
-| 自建智能体 | 接入自己的函数调用循环 | 读取 [函数定义](schemas/)，用 `call` 传入 UTF-8 JSON |
+<details>
+<summary><strong>DeepSeek Harness</strong> · 注册 8 个原生工具</summary>
 
-**DSH**　将生成的 tgz 放在固定目录后，在该目录执行下面的命令。根据需要替换 `desktop`。完全重启 DSH 后先调用 `docmd_status`。
+在仓库根目录运行 `npm run pack:plugin`。把得到的 `.tgz` 放在固定目录，在该目录运行以下命令。将 `desktop` 换成自己的配置名。
 
 ```powershell
 dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-scripts
 ```
 
-移除当前 profile 的插件用 `dsh plugin --profile desktop remove dsh-docmd`。[DSH 插件文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
+完全重启 DSH，调用 `docmd_status`。移除插件可用 `dsh plugin --profile desktop remove dsh-docmd`。[DSH 插件文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
 
-**Skill**　目标可选 `codex`、`claude` 和 `gemini`，分别安装到项目的 `.agents/skills/docmd`、[`.claude/skills/docmd`](https://code.claude.com/docs/en/skills) 和 [`.gemini/skills/docmd`](https://geminicli.com/docs/cli/skills/)。已有不同文件时保留原内容并停止。重开项目会话后即可尝试。卸载时仅移走该项目的 `docmd` 子目录。
+</details>
 
-**MCP**　配置命令输出通用 `mcpServers`、[VS Code 的 `servers`](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) 和 Codex CLI 注册命令。按客户端选择一项合并。生成配置不会改写用户设置。使用便携引擎可追加 `--engine 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'`。
+<details>
+<summary><strong>Agent Skill</strong> · Codex、Claude Code、Gemini CLI</summary>
 
-**工具调用**　将以下 JSON 作为标准输入传给 `node skills/docmd/scripts/docmd.mjs call`。不要把模型生成的正文拼接进 shell 命令。
+在仓库根目录执行，按需将 `codex` 替换为 `claude` 或 `gemini`。
 
-```json
-{
-  "name": "docmd_edit",
-  "arguments": {
-    "source": "周报.docx",
-    "cells": [
-      {"table": 1, "row": "第二批", "column": "待复核", "from": "6", "to": "2"}
-    ]
-  }
-}
+```powershell
+node setup.mjs skill --target codex --project 'C:\Work\Report'
 ```
 
-## 适用范围
+安装位置分别为项目下的 `.agents/skills/docmd`、`.claude/skills/docmd` 或 `.gemini/skills/docmd`。已有不同文件时安装会停止。重开项目会话后即可使用。移除时仅移走对应的 `docmd` 子目录。
 
-- 少量字词、数字、普通表格优先使用 `docmd_edit`。需要原文时通过 `docmd_read` 读取指定片段，并在修改时传回 `revision`。
-- 拆段、合段、长篇重写可用 `docmd_export`、`docmd_apply` 和 `docmd_verify`。只改 Markdown，保留配套文件。独立提取或重新排版可用 `docmd_extract` 和 `docmd_convert`。
-- 在 16 份有正文的本地文档上，各执行一次唯一定位的局部修改，16 份通过独立结构核对。同样目标走配对回写有 11 份通过，另外 5 份出现公式空格、链接结构或页脚空段差异。更长的文字也可能改变分页。见 [完整方法和失败记录](docs/verification.md)。
-- 工具验证指定改动是否落地，业务含义要对照权威数据。外部 AI 客户端可能接收请求和文档片段，并按其规则计费。仅授权必要的文件与目录。请阅读[数据与安全说明](SECURITY.md)。
+</details>
+
+<details>
+<summary><strong>MCP</strong> · 让支持 MCP 的客户端调用本地工具</summary>
+
+```powershell
+node setup.mjs mcp --root 'C:\Work\Report'
+```
+
+选择输出中的通用 `mcpServers`、VS Code `servers` 或 Codex CLI 注册命令之一。命令只打印配置，不会改写客户端设置。使用便携引擎时可追加 `--engine 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'`。
+
+</details>
+
+<details>
+<summary><strong>CLI 与自建智能体</strong> · 只改一个单元格</summary>
+
+```powershell
+$tool = 'skills/docmd/scripts/docmd.mjs'
+node $tool read examples/weekly.docx --query 第二批 --limit 120
+node $tool edit examples/weekly.docx --row 第二批 --column 待复核 --from 6 --to 2 --preview
+```
+
+预览成功会返回 `cells: 1` 和 `paths: []`。将 `--from 6` 换成 `--from 7`，工具会提示原值不符。正式保存时可传入读取或预览返回的 `revision`，原稿发生变化时会停止写入。
+
+自建智能体可使用[函数定义](schemas/)和[调用示例](docs/tools.md#集成方法)。通过标准输入或请求文件传递 JSON，避免将模型返回的文字直接拼接到 shell 命令中。
+
+</details>
+
+## 开源范围与数据
+
+本仓库按 [MIT](LICENSE) 开源插件、Skill、MCP 服务、命令行适配器、示例和测试。DocMD Engine 与桌面应用单独提供。DocMD Connect 不内置模型，无需 DocMD API 密钥。
+
+Word 文件由本地引擎处理。你使用的 AI 客户端可能将指令、工具参数和返回的片段发送给模型服务商并产生费用。请只授权必要的文件和目录。
+
+[数据与安全](SECURITY.md) · [参与开发](CONTRIBUTING.md) · [提交问题时需要的信息](.github/ISSUE_TEMPLATE/bug_report.md)

@@ -1,45 +1,151 @@
 # DocMD Connect
 
-[中文](../README.md) · [Tool schemas](../schemas/) · [Results](results.json) · [Contributing](../CONTRIBUTING.md)
+**Word in, Word out. Spend tokens on the writing.**
 
-Use your AI client to revise an existing Word document. Ask for a specific change, such as updating the pending count for one row in a report. The adapter can verify the row key and old value, then save a separate document.
+[中文](../README.md) · [Before and after](#one-weekly-report) · [Try the sample](#try-the-sample) · [Connect your AI](#connect-your-ai) · [Tool reference](tools.md)
 
-This repository contains the MIT-licensed DeepSeek Harness plugin, Agent Skill, MCP server, command-line adapter, synthetic examples and tests. It includes no AI model or credentials. **Editing your own Word files requires a separately supplied Windows x64 DocMD Engine.** The engine and desktop app are outside this repository and currently have no public download.
+> Update last week's Word report from this week's ledger. Revise the summary, table and estimated review time. Keep the layout and send me an editable Word file.
 
-## Try it without the engine
+When a model reads and rewrites the entire XML of a Word document, it processes table borders, font settings and line spacing along with the text. **DocMD separates the draft from the formatting.** Your AI edits Markdown. DocMD uses the original formatting on your computer to create a new `.docx`, leaving the source intact.
 
-With Node.js 22 or newer, run these commands from the repository root. No npm dependencies need to be installed.
+[Original Word file](../examples/weekly.docx) → [What the AI reads](../examples/draft.md) → [Revised Markdown](../examples/revised.md) → [Updated Word file](weekly-revised.docx)
+
+| Same report, same edits | Input tokens | Output tokens | Total |
+| --- | ---: | ---: | ---: |
+| Full Word document XML | 3,899 | 3,902 | 7,801 |
+| Markdown with DocMD | 278 | 281 | 559 |
+
+**92.83% fewer document tokens in this example.** We counted the before and after files with `o200k_base`, using the full `word/document.xml` as a reference. Clients handle Word attachments differently. Actual costs depend on your model, prompts and tools. [Counting method and reproducible example](verification.md#同一份周报的读写对照)
+
+**[Try the sample](#try-the-sample)** with Node.js 22+. Editing your own files requires DocMD Engine 1.1 for Windows x64. The engine is separate and has no public download yet.
+
+## One weekly report
+
+The [ledger](../examples/ledger.csv) shows that the scan rate went from **80% to 92.5%** and the pending count fell from **12 to 5**. The original `n + 2` equation remains editable. Estimated review time drops from 14 hours to 7.
+
+| [Before · Word](../examples/weekly.docx) | [After · Word](weekly-revised.docx) |
+| --- | --- |
+| [![Before, 80% scanned and 12 pending](original-1.png)](../examples/weekly.docx) | [![After, 92.5% scanned and 5 pending](revised-1.png)](weekly-revised.docx) |
+
+Microsoft Word rendered both pages. The revision changed **5 passages and 8 table cells**. The report stayed on one page with a five-row, four-column table. All 19 parts outside the main document XML, including the header and footer, stayed unchanged.
+
+**What if the total is right and two rows are wrong?** Open the [interactive comparison](evidence.html) locally and swap the pending counts for batches 1 and 3. The total stays at 5. The sample's ledger check flags both rows.
+
+## A prompt to try
+
+Place [weekly.docx](../examples/weekly.docx) and [ledger.csv](../examples/ledger.csv) in your workspace, then ask your connected AI client to do the following.
+
+> Use DocMD to export `weekly.docx` to Markdown. Reconcile all three rows, totals, scan rate and estimated review time with `ledger.csv`. Edit only the Markdown. Keep the equation and table structure. Write `revised.docx`, check each row against the ledger and flag anything that needs review.
+
+| Task | Context for the AI | What DocMD does |
+| --- | --- | --- |
+| Revise an existing Word document | Editable Markdown | Export, apply changes to the original format and verify |
+| Change one phrase or number | [A short excerpt](verification.md#按关键词读取) | Find the target, check the old value and preview |
+| Turn Markdown into Word | File path and style preferences | Create a new document using a style or trusted template |
+
+Keep the paired `.docmd` file and `.assets` folder. Longer edits can affect page breaks, links and equations. In a comparison of localized edits on 16 files, the Markdown round trip passed all 13 checks in 11 files and targeted editing passed in all 16. [Results and limitations](verification.md)
+
+## Try the sample
+
+Run this from the repository root with Node.js 22+. You can skip `npm install`. No model or API key is needed.
 
 ```sh
 npm run sample
+```
+
+The command checks both Word files by hash and replays their recorded text against the ledger. Expect 120 received, 111 scanned and 5 pending across three batches. The replay creates no files and makes no model calls.
+
+<details>
+<summary>Run the full Word → Markdown → Word example with the engine</summary>
+
+Set the path to your trusted executable in PowerShell. This example uses a [prepared revision](../examples/revised.md) for a repeatable result.
+
+```powershell
+$env:DOCMD_CLI = 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'
+$tool = 'skills/docmd/scripts/docmd.mjs'
+node $tool export examples/weekly.docx build/draft.md
+node $tool apply examples/revised.md build/draft.docmd build/revised.docx
+node $tool verify build/draft.docmd examples/revised.md build/revised.docx
+```
+
+Open `build/revised.docx`. For your own document, have your AI edit the exported `build/draft.md` and use it in place of `examples/revised.md` in the last two commands. Choose a fresh output path if one already exists.
+
+</details>
+
+<details>
+<summary>Run the public tests or inspect the Word XML directly</summary>
+
+```sh
 npm test
 node skills/docmd/scripts/docmd.mjs schemas
 ```
 
-The first command checks both sample document hashes and replays five text and eight cell changes against recorded text. It compares the result with the CSV ledger. No documents are created. Open the [comparison page](evidence.html) in a local browser or compare the [original](../examples/weekly.docx) and [revised](weekly-revised.docx) files in Word. Python 3.10+ users can also run `python -B test/check_weekly.py` to verify the DOCX XML directly.
+With Python 3.10+ you can also run an independent check of the two Word files.
 
-## Run with a local engine
-
-Use a trusted executable and keep its runtime folder next to it. Version 1.1 is required for precise edits and excerpt reads.
-
-```powershell
-$env:DOCMD_CLI = 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'
-node skills/docmd/scripts/docmd.mjs status
-npm run demo
-npm run test:engine
+```sh
+python -B -X utf8 test/check_weekly.py
 ```
 
-The live demo creates a new folder and revises a copy of the weekly report. Its ledger checks apply only to that sample. For real documents, validate facts against your own sources.
+</details>
 
-## Choose a client
+## Connect your AI
 
-- **DeepSeek Harness**. Run `npm run pack:plugin` and keep the generated tarball in a permanent folder. Run `dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-scripts` there. Restart DSH and call `docmd_status`. Remove via `dsh plugin --profile desktop remove dsh-docmd`.
-- **Agent Skill**. Run `node setup.mjs skill --target codex --project 'C:\Work\Report'`. Other targets include `claude` and `gemini`. Restart your project session.
-- **MCP**. Run `node setup.mjs mcp --root 'C:\Work\Report'`. Merge one generated configuration into the client. The server uses local stdio and a host-selected workspace. The generator does not change your client configuration.
-- **Custom host**. Pass a UTF-8 JSON object with `name` and `arguments` on stdin to `node skills/docmd/scripts/docmd.mjs call`. See the [batch request](../examples/weekly.json). Never build a shell command from model-generated document text.
+Start your client in an environment that can find the trusted local engine. Check its version with `node skills/docmd/scripts/docmd.mjs status`. Choose one integration and grant access only to the intended workspace.
 
-Use `docmd_read` to retrieve an authorized excerpt. Pass its `revision` to `docmd_edit` to reject a stale input. Specify unique single-paragraph literals in `changes`, or a first-column row key, header and matching old value in `cells`. Use `preview: true` for a trial without publishing files.
+<details>
+<summary><strong>DeepSeek Harness</strong> · Eight native tools</summary>
 
-For larger changes, use `docmd_export`, edit only the Markdown, then call `docmd_apply` and `docmd_verify`. Keep all assets and the format carrier. Inspect links, fields, equations, headers and pagination manually. Of 16 non-empty documents in a local comparison, 16 passed all independent structural checks with a targeted edit and 11 passed after a Markdown round trip. See the [methods and limitations](verification.md).
+Run `npm run pack:plugin` at the repository root. Store the tarball in a permanent directory and run this from there, substituting your own profile.
 
-Clients may send requested text and tool parameters to external providers and charge for those calls. Choose a narrow workspace and share only authorized text. See the [security notes](../SECURITY.md).
+```powershell
+dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-scripts
+```
+
+Restart DSH fully and call `docmd_status`. To remove the plugin, run `dsh plugin --profile desktop remove dsh-docmd`.
+
+</details>
+
+<details>
+<summary><strong>Agent Skill</strong> · Codex, Claude Code or Gemini CLI</summary>
+
+```powershell
+node setup.mjs skill --target codex --project 'C:\Work\Report'
+```
+
+Choose `codex`, `claude` or `gemini`, then restart the project session. The installer stops if it finds different files at the destination.
+
+</details>
+
+<details>
+<summary><strong>MCP</strong> · Local stdio server</summary>
+
+```powershell
+node setup.mjs mcp --root 'C:\Work\Report'
+```
+
+Choose one generated configuration for your client. The generator leaves your settings unchanged. For a portable engine, append `--engine 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'`.
+
+</details>
+
+<details>
+<summary><strong>CLI and custom agents</strong> · Preview a single cell edit</summary>
+
+The included report uses Chinese row and column labels. These commands find Batch 2 and preview the change to its pending count.
+
+```powershell
+$tool = 'skills/docmd/scripts/docmd.mjs'
+node $tool read examples/weekly.docx --query 第二批 --limit 120
+node $tool edit examples/weekly.docx --row 第二批 --column 待复核 --from 6 --to 2 --preview
+```
+
+Look for `cells: 1` and `paths: []`. Try `--from 7` to see a mismatched value rejected. For a custom client, use the [function schemas](../schemas/) and pass JSON through stdin or a request file. Keep model-generated text out of shell commands.
+
+</details>
+
+## License and privacy
+
+The plugin, Skill, MCP server, CLI adapter, examples and tests are available under [MIT](../LICENSE). The engine and desktop app are separate. DocMD Connect uses the AI client you choose and requires no DocMD API key.
+
+The engine processes files locally. Your client may send instructions, tool arguments and returned excerpts to a model provider and incur charges.
+
+[Security](../SECURITY.md) · [Contributing](../CONTRIBUTING.md) · [Report a problem](../.github/ISSUE_TEMPLATE/bug_report.md)
