@@ -17,7 +17,7 @@ When a model reads and rewrites the entire XML of a Word document, it processes 
 
 **92.83% fewer document tokens in this example.** We counted the before and after files with `o200k_base`, using the full `word/document.xml` as a reference. Clients handle Word attachments differently. Actual costs depend on your model, prompts and tools. [Counting method and reproducible example](verification.md#同一份周报的读写对照)
 
-**[Try the sample](#try-the-sample)** with Node.js 22+. Editing your own files requires DocMD Engine 1.1 for Windows x64. The engine is separate and has no public download yet.
+**Have the Windows x64 Skill bundle?** [Unzip it once](#connect-your-ai) to edit Word files with the included engine. The bundle is in private testing. Anyone can [try the recorded sample](#try-the-sample) with Node.js 22+.
 
 ## One weekly report
 
@@ -92,12 +92,15 @@ python -B -X utf8 test/check_weekly.py
 
 ## Connect your AI
 
-Choose one integration. Editing requires Node.js 22+ and a local DocMD Engine 1.1. Grant access only to the intended project.
+Choose one integration and a client that can run programs in a local project. Grant access only to the intended project.
 
 <details>
-<summary><strong>Agent Skill</strong> · Unzip once per project</summary>
+<summary><strong>Agent Skill</strong> · Windows bundle or open-source adapter</summary>
 
-Copy the entire `docmd` folder from `DocMD-Skill-1.1.0.zip` into the appropriate project directory. Back up any existing copy first.
+- **Windows x64 bundle** · `DocMD-Skill-1.1.0-win-x64.zip` includes the engine and runtime. No separate installation of DocMD, Node.js, Python or Word is needed.
+- **Open-source adapter** · `DocMD-Skill-1.1.0.zip`, DSH, MCP and CLI use an external engine. Running the scripts requires Node.js 22+. Editing requires local DocMD Engine 1.1.
+
+Extract the entire `docmd` folder. To use it across Codex projects, open `%USERPROFILE%\.codex` or your custom `CODEX_HOME` and place `docmd` inside its `skills` folder. For one project, use the table below. Choose one scope and back up any existing copy first.
 
 | Client | Check this project path | In chat |
 | --- | --- | --- |
@@ -105,7 +108,7 @@ Copy the entire `docmd` folder from `DocMD-Skill-1.1.0.zip` into the appropriate
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/docmd/SKILL.md` | Type `/docmd` followed by your request |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/docmd/SKILL.md` | Ask “Use docmd to update my report.” Check availability with `/skills list` |
 
-Open the project and try “Use DocMD to check the local engine version without changing any files.” If the skill is missing, reopen the project session. If the engine is missing, check the client's `DOCMD_CLI` path.
+Open the project and try “Use DocMD to check the local engine version without changing any files.” If the skill is missing, reopen the project session. For a damaged Windows bundle, extract a fresh copy. For the adapter, check the client's `DOCMD_CLI` path.
 
 Working from source? You can run `node setup.mjs skill --target codex --project 'C:\Work\Report'` once from the repository root. Substitute your project path and choose `codex`, `claude` or `gemini`. To uninstall, remove only the corresponding `docmd` folder.
 
@@ -152,7 +155,7 @@ Look for `cells: 1` and `paths: []`. Try `--from 7` to see a mismatched value re
 
 ## License and privacy
 
-The plugin, Skill, MCP server, CLI adapter, examples and tests are available under [MIT](../LICENSE). The engine and desktop app are separate. DocMD Connect uses the AI client you choose and requires no DocMD API key.
+The plugin, Skill instructions, MCP server, CLI adapter, examples and tests are available under [MIT](../LICENSE). The Windows bundle ships separately. Its engine and launcher have separate terms, listed in the bundle's `NOTICE.txt`. DocMD Connect uses the AI client you choose and requires no DocMD API key.
 
 The engine processes files locally. Your client may send instructions, tool arguments and returned excerpts to a model provider and incur charges.
 

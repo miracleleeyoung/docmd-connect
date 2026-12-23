@@ -14,7 +14,7 @@
 
 同一份周报，完整读写 Word 正文 XML 需要 7,801 Token，改用 Markdown 只需 **559 Token，少了 92.83%**。这是预设改稿的文本计数。不同 AI 客户端处理附件的方式不同，实际费用还取决于提示词、工具和模型定价。[查看分项计数和复测方法](docs/verification.md#同一份周报的读写对照)
 
-**[试跑样例](#试跑样例)只需 Node.js 22+。** 读写自己的 Word 需要另外取得 Windows x64 版 DocMD Engine 1.1，目前暂无公开下载。
+**已拿到 Windows x64 完整版 Skill？** [解压一次](#接入你的-ai)就能改 Word，无需单独安装引擎。完整版目前仅供试用，尚未公开下载。仓库里的[公开样例](#试跑样例)只需 Node.js 22+。
 
 ## 周报改稿实测
 
@@ -94,12 +94,15 @@ python -B -X utf8 test/check_weekly.py
 
 ## 接入你的 AI
 
-选择一种接入方式即可。实际改稿需要 Node.js 22+ 和本机的 DocMD Engine 1.1。仅授权要处理的项目目录。
+选择一种接入方式，使用能访问本地项目并运行程序的客户端。仅授权要处理的项目目录。
 
 <details>
-<summary><strong>Agent Skill</strong> · 首次设置，直接解压即可</summary>
+<summary><strong>Agent Skill</strong> · Windows 完整版和开源适配器</summary>
 
-将 `DocMD-Skill-1.1.0.zip` 里的整个 `docmd` 文件夹放到项目下的对应位置。每个项目只需放一次。若目录已存在，请先备份，避免覆盖。
+- **Windows x64 完整版** `DocMD-Skill-1.1.0-win-x64.zip` 包含引擎和运行环境，无需另装 DocMD、Node.js、Python 或 Word。
+- **开源适配器** `DocMD-Skill-1.1.0.zip` 与下方 DSH、MCP 和 CLI 入口使用外部引擎。运行脚本需要 Node.js 22+，实际编辑需要本机 DocMD Engine 1.1。
+
+完整解压，保留整个 `docmd` 文件夹。想在 Codex 的所有项目中使用，打开 `%USERPROFILE%\.codex` 或自定义的 `CODEX_HOME` 目录，把 `docmd` 放到里面的 `skills` 文件夹中。只在一个项目中使用时，按下表放置。两种范围选其一，已有同名目录请先备份。
 
 | 客户端 | 放好后应看到的文件 | 在聊天框里怎么用 |
 | --- | --- | --- |
@@ -107,7 +110,7 @@ python -B -X utf8 test/check_weekly.py
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/docmd/SKILL.md` | 输入 `/docmd` 后描述任务 |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/docmd/SKILL.md` | 说「请用 docmd 修改周报」，用 `/skills list` 查看可用技能 |
 
-打开项目，先试一句「请用 DocMD 检查本机引擎版本，暂时不改文件」。找不到技能时重开项目会话。能选到技能但找不到引擎时，请检查[本地引擎设置](docs/tools.md#隐私与故障处理)。
+打开项目，先试一句「请用 DocMD 检查本机引擎版本，暂时不改文件」。找不到技能时重开项目会话。能选到技能但无法运行时，请按[版本排查](docs/tools.md#隐私与故障处理)。
 
 只有源码也可以[用脚本安装一次](docs/tools.md#从源码安装-skill)。移除时只移走对应的 `docmd` 文件夹。
 
@@ -154,7 +157,7 @@ node $tool edit examples/weekly.docx --row 第二批 --column 待复核 --from 6
 
 ## 开源范围与数据
 
-本仓库按 [MIT](LICENSE) 开源插件、Skill、MCP 服务、命令行适配器、示例和测试。DocMD Engine 与桌面应用单独提供。DocMD Connect 不内置模型，无需 DocMD API 密钥。
+本仓库按 [MIT](LICENSE) 开源插件、Skill 指令、MCP 服务、命令行适配器、示例和测试。Windows 完整版另行分发，包内引擎和入口程序适用独立条款，详见包内 `NOTICE.txt`。DocMD Connect 不内置模型，无需 DocMD API 密钥。
 
 Word 文件由本地引擎处理。你使用的 AI 客户端可能将指令、工具参数和返回的片段发送给模型服务商并产生费用。请只授权必要的文件和目录。
 
