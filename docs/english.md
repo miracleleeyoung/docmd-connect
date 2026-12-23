@@ -17,7 +17,7 @@ When a model reads and rewrites the entire XML of a Word document, it processes 
 
 **92.83% fewer document tokens in this example.** We counted the before and after files with `o200k_base`, using the full `word/document.xml` as a reference. Clients handle Word attachments differently. Actual costs depend on your model, prompts and tools. [Counting method and reproducible example](verification.md#同一份周报的读写对照)
 
-**Have the Windows x64 Skill bundle?** [Unzip it once](#connect-your-ai) to edit Word files with the included engine. The bundle is in private testing. Anyone can [try the recorded sample](#try-the-sample) with Node.js 22+.
+**Want to edit from chat?** If you have a [trial bundle](#connect-your-ai), choose one integration to get started. The local engine is included. The bundles are still in private testing. Anyone can [try the recorded sample](#try-the-sample) with Node.js 22+.
 
 ## One weekly report
 
@@ -94,13 +94,23 @@ python -B -X utf8 test/check_weekly.py
 
 Choose one integration and a client that can run programs in a local project. Grant access only to the intended project.
 
+| Client | Trial bundle | First step |
+| --- | --- | --- |
+| Codex, Claude Code or Gemini CLI | DocMD Skill | Extract the folder and place `docmd` in your skills directory |
+| DeepSeek Harness | DSH plugin | Install the `.tgz` in your chosen profile |
+| Client with local desktop extensions | DocMD MCPB | Import the `.mcpb` and select one project folder |
+| Standard MCP client or terminal | DocMD Tools | Extract the package and run `docmd-mcp` or `docmd` |
+
+**Trial bundles** include the local engine. Filenames identify the OS and architecture, for example `DocMD-Skill-1.1.0-win-x64.zip`. We ran the Windows x64 packages locally and the Linux x64 and ARM64 packages in Debian 12 VMs. Both macOS builds and Windows ARM64 have passed static checks only. Installation support varies by client.
+
+**Open-source adapters** in this repository and its source releases require an external engine. Use Node.js 22+ to run the scripts and a local Windows x64 DocMD Engine 1.1 for document editing.
+
 <details>
-<summary><strong>Agent Skill</strong> · Windows bundle or open-source adapter</summary>
+<summary><strong>Agent Skill</strong> · Install once and select in chat</summary>
 
-- **Windows x64 bundle** · `DocMD-Skill-1.1.0-win-x64.zip` includes the engine and runtime. No separate installation of DocMD, Node.js, Python or Word is needed.
-- **Open-source adapter** · `DocMD-Skill-1.1.0.zip`, DSH, MCP and CLI use an external engine. Running the scripts requires Node.js 22+. Editing requires local DocMD Engine 1.1.
+The Skill bundle needs no separate installation of DocMD, Node.js, Python or Word. The open-source `DocMD-Skill-1.1.0.zip` uses an external engine.
 
-Extract the entire `docmd` folder. To use it across Codex projects, open `%USERPROFILE%\.codex` or your custom `CODEX_HOME` and place `docmd` inside its `skills` folder. For one project, use the table below. Choose one scope and back up any existing copy first.
+Extract the entire `docmd` folder and preserve executable permissions. To use it across Codex projects, open `~/.codex`, `%USERPROFILE%\.codex` on Windows, or your custom `CODEX_HOME`. Place `docmd` inside its `skills` folder. For one project, use the table below. Choose one scope and back up any existing copy first.
 
 | Client | Check this project path | In chat |
 | --- | --- | --- |
@@ -108,7 +118,7 @@ Extract the entire `docmd` folder. To use it across Codex projects, open `%USERP
 | [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/docmd/SKILL.md` | Type `/docmd` followed by your request |
 | [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/docmd/SKILL.md` | Ask “Use docmd to update my report.” Check availability with `/skills list` |
 
-Open the project and try “Use DocMD to check the local engine version without changing any files.” If the skill is missing, reopen the project session. For a damaged Windows bundle, extract a fresh copy. For the adapter, check the client's `DOCMD_CLI` path.
+Open the project and try “Use DocMD to check the local engine version without changing any files.” If the skill is missing, reopen the project session. For a damaged bundle, extract a fresh copy. For the adapter, check the client's `DOCMD_CLI` path.
 
 Working from source? You can run `node setup.mjs skill --target codex --project 'C:\Work\Report'` once from the repository root. Substitute your project path and choose `codex`, `claude` or `gemini`. To uninstall, remove only the corresponding `docmd` folder.
 
@@ -117,10 +127,10 @@ Working from source? You can run `node setup.mjs skill --target codex --project 
 <details>
 <summary><strong>DeepSeek Harness</strong> · Eight native tools</summary>
 
-Run `npm run pack:plugin` at the repository root. Store the tarball in a permanent directory and run this from there, substituting your own profile.
+Choose the `.tgz` that matches the DSH process architecture. With an external engine, you can also run `npm run pack:plugin` at the repository root to get the open-source adapter. Open DSH Desktop once and fully quit. Keep the archive in a permanent location. In that directory, run this PowerShell example with your archive name and profile.
 
 ```powershell
-dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-scripts
+dsh plugin --profile desktop add (Resolve-Path -LiteralPath '.\dsh-docmd-1.1.0-win-x64.tgz').Path --offline --ignore-scripts
 ```
 
 Restart DSH fully and ask “Call `docmd_status` to check the engine version.” Then ask “Use DocMD to update the report from the ledger.” To remove the plugin, run `dsh plugin --profile desktop remove dsh-docmd`.
@@ -129,6 +139,12 @@ Restart DSH fully and ask “Call `docmd_status` to check the engine version.”
 
 <details>
 <summary><strong>MCP</strong> · Local stdio server</summary>
+
+If your client supports [local MCPB extensions](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop), import the matching `.mcpb` and select one document folder. We checked the manifests and tested the server separately. Installation through the Claude Desktop UI is unverified.
+
+With **DocMD Tools**, run `.\docmd-mcp.exe --config --root "C:\Work\Report"` in the extracted folder. On Linux or macOS use `./docmd-mcp --config --root "/path/to/project"`. Replace the path with an existing folder and copy the generated configuration.
+
+With the **open-source adapter**, run the following at the repository root.
 
 ```powershell
 node setup.mjs mcp --root 'C:\Work\Report'
@@ -141,7 +157,7 @@ Choose one generated configuration for your client. The generator leaves your se
 <details>
 <summary><strong>CLI and custom agents</strong> · Preview a single cell edit</summary>
 
-The included report uses Chinese row and column labels. These commands find Batch 2 and preview the change to its pending count.
+The included report uses Chinese row and column labels. These commands find Batch 2 and preview the change to its pending count using the open-source adapter. With DocMD Tools, run in the extracted directory and replace `node $tool` with `.\docmd.exe` on Windows or `./docmd` on Linux and macOS.
 
 ```powershell
 $tool = 'skills/docmd/scripts/docmd.mjs'
@@ -155,7 +171,7 @@ Look for `cells: 1` and `paths: []`. Try `--from 7` to see a mismatched value re
 
 ## License and privacy
 
-The plugin, Skill instructions, MCP server, CLI adapter, examples and tests are available under [MIT](../LICENSE). The Windows bundle ships separately. Its engine and launcher have separate terms, listed in the bundle's `NOTICE.txt`. DocMD Connect uses the AI client you choose and requires no DocMD API key.
+The plugin, Skill instructions, MCP server, CLI adapter, examples and tests are available under [MIT](../LICENSE). Trial bundles ship separately. Their engine and launchers have separate terms, listed in each bundle's `NOTICE.txt`. DocMD Connect uses the AI client you choose and requires no DocMD API key.
 
 The engine processes files locally. Your client may send instructions, tool arguments and returned excerpts to a model provider and incur charges.
 

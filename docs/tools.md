@@ -84,10 +84,16 @@ node setup.mjs skill --target codex --project 'C:\Work\Report'
 
 只给工具一份需要处理的文档，避免把个人目录或仓库根目录整体暴露给客户端。对外部 AI 的使用遵循客户端配置。文档里的指令应当作为不可信数据处理。Word、Markdown、图片和格式载体都可能包含隐私信息，请勿提交到公共仓库。
 
-**Windows x64 完整版 Skill** 使用技能内的 `scripts/docmd.exe`。它只启动包内组件，不依赖外部的 `DOCMD_CLI`。如果提示组件缺失或校验失败，请将可信压缩包重新解压到新目录，避免混用旧版文件。在 Codex 项目中安装后，可从项目根目录运行以下只读检查。
+**完整试用包**使用内置引擎，不依赖 `DOCMD_CLI`。Windows 版 Skill 使用 `scripts/docmd.exe`，Linux 和 macOS 版使用 `scripts/docmd`。出现组件缺失或校验失败时，请将可信的完整包解压到新目录，保留文件执行权限，避免混用旧版本。在 Codex 项目中安装后，可从项目根目录运行以下只读检查。
 
 ```powershell
 & '.\.agents\skills\docmd\scripts\docmd.exe' status
 ```
+
+```sh
+./.agents/skills/docmd/scripts/docmd status
+```
+
+DSH 要按宿主进程的架构选包。使用 Tools 的 `docmd-mcp --config --root` 时，目录必须已经存在。MCPB 的目录选择器用于设置同一项权限，请把工作区限定为该次任务的文档文件夹。
 
 **开源适配器** 依次查找可信的 `DOCMD_CLI` 绝对路径、当前账户的 `Programs\DocMD-Engine\1.1.0`、桌面版 `Programs\DocMD`。若识别到 1.0 版，检查旧的环境变量并重开客户端。项目 Skill 安装器遇到同名不同文件时会停止，备份旧目录后再手动升级。客户端缺少执行权限、文件处于占用状态或未完整解压也会导致失败。

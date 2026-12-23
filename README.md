@@ -14,7 +14,7 @@
 
 同一份周报，完整读写 Word 正文 XML 需要 7,801 Token，改用 Markdown 只需 **559 Token，少了 92.83%**。这是预设改稿的文本计数。不同 AI 客户端处理附件的方式不同，实际费用还取决于提示词、工具和模型定价。[查看分项计数和复测方法](docs/verification.md#同一份周报的读写对照)
 
-**已拿到 Windows x64 完整版 Skill？** [解压一次](#接入你的-ai)就能改 Word，无需单独安装引擎。完整版目前仅供试用，尚未公开下载。仓库里的[公开样例](#试跑样例)只需 Node.js 22+。
+**想在聊天里试一试？** 已有[完整试用包](#接入你的-ai)时，只需接入一个客户端，包内已带引擎。完整版暂未公开下载。仓库里的[公开样例](#试跑样例)只需 Node.js 22+。
 
 ## 周报改稿实测
 
@@ -94,15 +94,25 @@ python -B -X utf8 test/check_weekly.py
 
 ## 接入你的 AI
 
-选择一种接入方式，使用能访问本地项目并运行程序的客户端。仅授权要处理的项目目录。
+使用能访问本地项目并运行程序的客户端。只授权要处理的项目目录。
+
+| 如果你用的是 | 选这个完整试用包 | 第一次怎么做 |
+| --- | --- | --- |
+| Codex、Claude Code、Gemini CLI | DocMD Skill | 解压，将 `docmd` 放入技能目录 |
+| DeepSeek Harness | DSH 插件 | 在目标配置里安装 `.tgz` |
+| 支持本地扩展的客户端 | DocMD MCPB | 导入 `.mcpb`，选择文档目录 |
+| 通用 MCP 客户端、命令行 | DocMD Tools | 解压后运行 `docmd-mcp` 或 `docmd` |
+
+**完整试用包**的文件名带系统和芯片，例如 `DocMD-Skill-1.1.0-win-x64.zip`。每个包都自带本地引擎。Windows x64 在本机跑过，Linux x64 和 ARM64 在 Debian 12 虚拟机跑过。macOS 两个架构和 Windows ARM64 仅通过静态检查。具体客户端的安装支持可能不同。
+
+**仓库里的开源适配器**使用外部引擎。运行脚本需要 Node.js 22+，改稿需要本机的 Windows x64 DocMD Engine 1.1。仓库源码和开源归档均不含引擎。
 
 <details>
-<summary><strong>Agent Skill</strong> · Windows 完整版和开源适配器</summary>
+<summary><strong>Agent Skill</strong> · 放好技能文件夹即可在聊天里调用</summary>
 
-- **Windows x64 完整版** `DocMD-Skill-1.1.0-win-x64.zip` 包含引擎和运行环境，无需另装 DocMD、Node.js、Python 或 Word。
-- **开源适配器** `DocMD-Skill-1.1.0.zip` 与下方 DSH、MCP 和 CLI 入口使用外部引擎。运行脚本需要 Node.js 22+，实际编辑需要本机 DocMD Engine 1.1。
+Skill 完整包无需另装 DocMD、Node.js、Python 或 Word。`DocMD-Skill-1.1.0.zip` 是使用外部引擎的开源版本。
 
-完整解压，保留整个 `docmd` 文件夹。想在 Codex 的所有项目中使用，打开 `%USERPROFILE%\.codex` 或自定义的 `CODEX_HOME` 目录，把 `docmd` 放到里面的 `skills` 文件夹中。只在一个项目中使用时，按下表放置。两种范围选其一，已有同名目录请先备份。
+完整解压，保留整个 `docmd` 文件夹和文件执行权限。想在 Codex 的所有项目中使用，把它放入 `~/.codex` 或自定义 `CODEX_HOME` 的 `skills` 子目录。Windows 可从 `%USERPROFILE%\.codex` 进入。只在一个项目中使用时，按下表放置。两种范围选其一，已有同名目录请先备份。
 
 | 客户端 | 放好后应看到的文件 | 在聊天框里怎么用 |
 | --- | --- | --- |
@@ -119,10 +129,10 @@ python -B -X utf8 test/check_weekly.py
 <details>
 <summary><strong>DeepSeek Harness</strong> · 注册 8 个原生工具</summary>
 
-在仓库根目录运行 `npm run pack:plugin`。把得到的 `.tgz` 放在固定目录，在该目录运行以下命令。将 `desktop` 换成自己的配置名。
+完整包请选与 DSH 进程架构一致的 `.tgz`。已有外部引擎时，也可以在仓库根目录运行 `npm run pack:plugin` 得到开源适配器。把包放在固定目录，首次打开桌面端后完全退出。以下示例在包所在目录的 PowerShell 里运行，使用自己的文件名和配置名。
 
 ```powershell
-dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-scripts
+dsh plugin --profile desktop add (Resolve-Path -LiteralPath '.\dsh-docmd-1.1.0-win-x64.tgz').Path --offline --ignore-scripts
 ```
 
 完全重启 DSH，在对话框里说「请调用 `docmd_status` 检查引擎版本」。之后可直接说「用 DocMD 按台账更新周报」。移除插件可用 `dsh plugin --profile desktop remove dsh-docmd`。[DSH 插件文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
@@ -131,6 +141,12 @@ dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-script
 
 <details>
 <summary><strong>MCP</strong> · 让支持 MCP 的客户端调用本地工具</summary>
+
+支持[本地 MCPB 扩展](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)时，导入匹配平台的 `.mcpb`，只选择需要处理的文档目录。扩展包已通过结构和服务测试，尚未实测 Claude 桌面端界面安装。
+
+使用 **Tools 完整包**时，在解压目录运行 `.\docmd-mcp.exe --config --root "C:\Work\Report"`。macOS 和 Linux 使用 `./docmd-mcp --config --root "/path/to/project"`。将示例路径替换为现有目录，复制输出的配置。
+
+使用**开源适配器**时，从仓库根目录运行以下命令。
 
 ```powershell
 node setup.mjs mcp --root 'C:\Work\Report'
@@ -142,6 +158,8 @@ node setup.mjs mcp --root 'C:\Work\Report'
 
 <details>
 <summary><strong>CLI 与自建智能体</strong> · 只改一个单元格</summary>
+
+Tools 完整包在解压目录中运行 `.\docmd.exe`，macOS 和 Linux 运行 `./docmd`。用它替换下例的 `node $tool` 即可。下例使用仓库里的开源适配器。
 
 ```powershell
 $tool = 'skills/docmd/scripts/docmd.mjs'
@@ -157,7 +175,7 @@ node $tool edit examples/weekly.docx --row 第二批 --column 待复核 --from 6
 
 ## 开源范围与数据
 
-本仓库按 [MIT](LICENSE) 开源插件、Skill 指令、MCP 服务、命令行适配器、示例和测试。Windows 完整版另行分发，包内引擎和入口程序适用独立条款，详见包内 `NOTICE.txt`。DocMD Connect 不内置模型，无需 DocMD API 密钥。
+本仓库按 [MIT](LICENSE) 开源插件、Skill 指令、MCP 服务、命令行适配器、示例和测试。完整试用包另行分发，包内引擎和入口程序适用独立条款，详见包内 `NOTICE.txt`。DocMD Connect 不内置模型，无需 DocMD API 密钥。
 
 Word 文件由本地引擎处理。你使用的 AI 客户端可能将指令、工具参数和返回的片段发送给模型服务商并产生费用。请只授权必要的文件和目录。
 
