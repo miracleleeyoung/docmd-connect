@@ -1,0 +1,4 @@
+interface:
+  display_name: "DocMD"
+  short_description: "编辑已有 Word，保留排版并核对正文、表格、图片与公式。"
+  default_prompt: "请用 $docmd 修改选定的 Word 文档，另存一份并核对格式与内容。"

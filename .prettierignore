@@ -1,0 +1,7 @@
+node_modules
+dist
+build
+coverage
+schemas/*.json
+docs/results.json
+examples/weekly.json

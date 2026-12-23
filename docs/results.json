@@ -1,0 +1,317 @@
+{
+  "version": "1.1.0",
+  "platform": "Windows x64",
+  "modelCalls": 0,
+  "replay": [
+    {
+      "dataset": "FlaCGEC test",
+      "pairs": 1325,
+      "batches": 27,
+      "excluded": {},
+      "unchangedMarkup": 27,
+      "originalUnchanged": 27,
+      "modelCalls": 0
+    },
+    {
+      "dataset": "R3 eval",
+      "pairs": 138,
+      "batches": 3,
+      "excluded": {
+        "unchanged": 30,
+        "empty": 20
+      },
+      "unchangedMarkup": 3,
+      "originalUnchanged": 3,
+      "modelCalls": 0
+    }
+  ],
+  "tokenCounts": {
+    "real": {
+      "total": 17,
+      "exported": 17,
+      "nonempty": 16,
+      "o200k_base": {
+        "md": 123894,
+        "carrier": 464406,
+        "mainXml": 1571257,
+        "savingPct": 73.32,
+        "medianPct": 80.54,
+        "rangePct": [
+          63.42,
+          91.99
+        ]
+      },
+      "cl100k_base": {
+        "md": 163356,
+        "carrier": 504112,
+        "mainXml": 1568322,
+        "savingPct": 67.6,
+        "medianPct": 76.61,
+        "rangePct": [
+          55.86,
+          88.93
+        ]
+      }
+    },
+    "public": {
+      "total": 41,
+      "exported": 41,
+      "nonempty": 33,
+      "o200k_base": {
+        "md": 1425,
+        "carrier": 10122,
+        "mainXml": 57049,
+        "savingPct": 85.92,
+        "medianPct": 90.4,
+        "rangePct": [
+          64.35,
+          98.42
+        ]
+      },
+      "cl100k_base": {
+        "md": 1430,
+        "carrier": 10130,
+        "mainXml": 56833,
+        "savingPct": 85.88,
+        "medianPct": 90.37,
+        "rangePct": [
+          64.24,
+          98.41
+        ]
+      }
+    },
+    "demo": {
+      "total": 1,
+      "exported": 1,
+      "nonempty": 1,
+      "o200k_base": {
+        "md": 278,
+        "carrier": 1174,
+        "mainXml": 3899,
+        "savingPct": 76.32,
+        "medianPct": 76.32,
+        "rangePct": [
+          76.32,
+          76.32
+        ]
+      },
+      "cl100k_base": {
+        "md": 338,
+        "carrier": 1241,
+        "mainXml": 3889,
+        "savingPct": 72.76,
+        "medianPct": 72.76,
+        "rangePct": [
+          72.76,
+          72.76
+        ]
+      }
+    }
+  },
+  "toolInput": {
+    "toolDefinitions": {
+      "o200k_base": 1335,
+      "cl100k_base": 1472
+    },
+    "weeklyEdit": {
+      "o200k_base": 383,
+      "cl100k_base": 454
+    },
+    "files": 16,
+    "read400": {
+      "o200k_base": 5338,
+      "cl100k_base": 7105
+    },
+    "readDefault": {
+      "o200k_base": 17497,
+      "cl100k_base": 24389
+    }
+  },
+  "comparison": {
+    "real": {
+      "inputCount": 17,
+      "eligible": 16,
+      "excluded": {
+        "no-body-text": 1
+      },
+      "tables": 99,
+      "images": 14,
+      "math": 3,
+      "sections": 27,
+      "precise": {
+        "generated": 16,
+        "textMatches": 16,
+        "allChecksMatch": 16,
+        "unchangedMarkupAndParts": 16,
+        "mismatchCounts": {}
+      },
+      "paired": {
+        "generated": 16,
+        "textMatches": 16,
+        "allChecksMatch": 11,
+        "unchangedMarkupAndParts": 0,
+        "mismatchCounts": {
+          "math": 1,
+          "links": 2,
+          "events": 1,
+          "sections": 3
+        }
+      },
+      "plain": {
+        "generated": 12,
+        "textMatches": 11,
+        "allChecksMatch": 0,
+        "unchangedMarkupAndParts": 0,
+        "mismatchCounts": {
+          "text": 1,
+          "events": 12,
+          "tables": 6,
+          "layout": 6,
+          "sections": 12,
+          "bookmarks": 1,
+          "breaks": 3
+        }
+      }
+    },
+    "public": {
+      "inputCount": 41,
+      "eligible": 22,
+      "excluded": {
+        "no-body-text": 14,
+        "no-unique-prose-shared": 5
+      },
+      "tables": 6,
+      "images": 0,
+      "math": 0,
+      "sections": 28,
+      "precise": {
+        "generated": 22,
+        "textMatches": 22,
+        "allChecksMatch": 22,
+        "unchangedMarkupAndParts": 22,
+        "mismatchCounts": {}
+      },
+      "paired": {
+        "generated": 22,
+        "textMatches": 22,
+        "allChecksMatch": 22,
+        "unchangedMarkupAndParts": 0,
+        "mismatchCounts": {}
+      },
+      "plain": {
+        "generated": 22,
+        "textMatches": 21,
+        "allChecksMatch": 0,
+        "unchangedMarkupAndParts": 0,
+        "mismatchCounts": {
+          "text": 1,
+          "events": 8,
+          "tables": 1,
+          "layout": 1,
+          "sections": 22,
+          "breaks": 3,
+          "settings_even": 2,
+          "links": 1,
+          "bookmarks": 1
+        }
+      }
+    },
+    "demo": {
+      "inputCount": 1,
+      "eligible": 1,
+      "excluded": {},
+      "tables": 1,
+      "images": 0,
+      "math": 1,
+      "sections": 1,
+      "precise": {
+        "generated": 1,
+        "textMatches": 1,
+        "allChecksMatch": 1,
+        "unchangedMarkupAndParts": 1,
+        "mismatchCounts": {}
+      },
+      "paired": {
+        "generated": 1,
+        "textMatches": 1,
+        "allChecksMatch": 1,
+        "unchangedMarkupAndParts": 1,
+        "mismatchCounts": {}
+      },
+      "plain": {
+        "generated": 1,
+        "textMatches": 1,
+        "allChecksMatch": 0,
+        "unchangedMarkupAndParts": 0,
+        "mismatchCounts": {
+          "sections": 1
+        }
+      }
+    }
+  },
+  "word": {
+    "original": {
+      "pages": 1,
+      "sections": 1,
+      "rows": 5,
+      "columns": 4,
+      "equations": 1,
+      "pictures": 0
+    },
+    "revised": {
+      "pages": 1,
+      "sections": 1,
+      "rows": 5,
+      "columns": 4,
+      "equations": 1,
+      "pictures": 0
+    },
+    "paired": {
+      "pages": 1,
+      "sections": 1,
+      "rows": 5,
+      "columns": 4,
+      "equations": 1,
+      "pictures": 0
+    },
+    "plain": {
+      "pages": 1,
+      "sections": 1,
+      "rows": 5,
+      "columns": 4,
+      "equations": 1,
+      "pictures": 0
+    },
+    "complex": {
+      "pages": 2,
+      "sections": 2,
+      "rows": 5,
+      "columns": 4,
+      "equations": 1,
+      "pictures": 1
+    },
+    "complex-revised": {
+      "pages": 2,
+      "sections": 2,
+      "rows": 5,
+      "columns": 4,
+      "equations": 1,
+      "pictures": 1
+    },
+    "swapped": {
+      "pages": 1,
+      "sections": 1,
+      "rows": 5,
+      "columns": 4,
+      "equations": 1,
+      "pictures": 0
+    }
+  },
+  "renders": {
+    "original-1.png": "f2450bbbd88a4fa1d5ad6502deacab961b104f9e31f50e1127a87e5bf7485504",
+    "revised-1.png": "ddd13729c120e11fa1a2530260ef81ebbc9244bd82d23e7feef453e735e27e12",
+    "plain-1.png": "73de99cbee45ba43ec1b76026487c749b91d898344fc8e6feaa967f9193db242",
+    "complex-2.png": "941f80b52cfd6456d7e1ea99e496128cd96e0bc2438442bd1c68ce288232ba57",
+    "complex-revised-2.png": "941f80b52cfd6456d7e1ea99e496128cd96e0bc2438442bd1c68ce288232ba57"
+  }
+}

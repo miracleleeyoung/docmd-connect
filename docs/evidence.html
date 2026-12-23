@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data: file:"
+    />
+    <title>DocMD Connect · Word 改稿实测</title>
+    <style>
+      :root {
+        --ink: #142f44;
+        --soft: #516779;
+        --line: #d4dfdf;
+        --green: #086b60;
+        --canvas: #f3f6f5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+        line-height: 1.7;
+      }
+      main,
+      header > div {
+        width: min(1176px, 92vw);
+        margin: auto;
+      }
+      header {
+        background: #153448;
+        color: white;
+      }
+      header > div,
+      .row,
+      .tabs,
+      .brand,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header > div,
+      .row {
+        justify-content: space-between;
+      }
+      header > div {
+        min-height: 66px;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        gap: 10px;
+      }
+      .brand b {
+        background: #168477;
+        width: 33px;
+        height: 33px;
+        border-radius: 7px;
+        display: grid;
+        place-content: center;
+      }
+      header small {
+        font-size: 13px;
+        color: #cde4e9;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      header a {
+        color: white;
+        font-size: 14px;
+        text-decoration: none;
+        border-bottom: 1px solid #81b5b5;
+      }
+      h1 {
+        text-wrap: balance;
+        font-size: clamp(25px, 3vw, 40px);
+        margin: 30px 0 6px;
+        letter-spacing: -0.025em;
+        line-height: 1.4;
+      }
+      h2 {
+        font-size: 24px;
+        margin: 0 0 10px;
+      }
+      h3 {
+        font-size: 19px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+        color: var(--soft);
+        font-size: 15px;
+      }
+      .tabs {
+        background: #e2eae9;
+        gap: 3px;
+        border-radius: 11px;
+        padding: 4px;
+      }
+      button,
+      input {
+        font: inherit;
+        cursor: pointer;
+      }
+      button {
+        border: 0;
+        background: transparent;
+        color: var(--soft);
+        padding: 7px 17px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      button:hover {
+        color: var(--ink);
+        background: #f8fcfb;
+      }
+      button[aria-pressed='true'] {
+        background: white;
+        color: var(--green);
+        box-shadow: 0 1px 4px #1e403521;
+      }
+      :focus-visible {
+        outline: 3px solid #bc6118;
+        outline-offset: 4px;
+      }
+      .toolbar {
+        margin: 26px 0 16px;
+      }
+      .legend {
+        font-size: 14px;
+        gap: 8px;
+        color: #365a64;
+      }
+      .legend input {
+        accent-color: var(--green);
+        width: 17px;
+        height: 17px;
+      }
+      #note {
+        padding: 11px 16px;
+        background: #e1f0ed;
+        border-left: 3px solid var(--green);
+        color: #194d47;
+        font-size: 14px;
+      }
+      .pages {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin: 18px 0 12px;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 15px;
+        margin: 0 0 9px;
+        font-weight: 700;
+      }
+      figcaption small {
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: 0.06em;
+        color: var(--soft);
+      }
+      .page {
+        background: white;
+        position: relative;
+        box-shadow: 0 3px 16px #1534480e;
+        border: 1px solid var(--line);
+        cursor: zoom-in;
+        display: block;
+        padding: 0;
+        border-radius: 3px;
+        width: 100%;
+      }
+      .page img {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .page i {
+        position: absolute;
+        border-radius: 3px;
+        pointer-events: none;
+        mix-blend-mode: multiply;
+        background: #ffe79b99;
+        outline: 1px solid #e0b3477d;
+      }
+      #right i {
+        background: #82dbc679;
+        outline-color: #32ab926b;
+      }
+      .plain i {
+        display: none;
+      }
+      caption {
+        text-align: left;
+      }
+      small {
+        font-size: 13px;
+        color: var(--soft);
+      }
+      .block {
+        margin-top: 30px;
+        padding: 26px 30px;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 10px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        align-items: start;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--soft);
+        font-weight: 600;
+        background: var(--canvas);
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      tfoot td {
+        color: var(--green);
+        font-weight: bold;
+        background: #edf6f3;
+      }
+      em {
+        font-style: normal;
+        color: var(--green);
+        font-weight: bold;
+      }
+      .stat {
+        font-size: 29px;
+        font-weight: 750;
+        line-height: 1.3;
+        margin: 12px 0;
+      }
+      .bad {
+        color: #a64521;
+        background: #fff5ec;
+        padding: 10px 14px;
+        border-radius: 6px;
+      }
+      .good {
+        color: var(--green);
+        padding: 10px 0;
+      }
+      #ledger {
+        font-weight: 500;
+        background: #edf3f4;
+        color: var(--ink);
+        margin: 15px 0 5px;
+      }
+      .muted {
+        font-size: 13px;
+        margin-top: 10px;
+      }
+      .meter {
+        margin: 11px 0 3px;
+        height: 10px;
+        background: #dae6ec;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .meter span {
+        display: block;
+        height: 100%;
+        background: var(--green);
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 22px 0 42px;
+        font-size: 14px;
+      }
+      dialog {
+        width: min(1060px, 95vw);
+        max-height: 94vh;
+        border: 0;
+        padding: 0;
+        border-radius: 8px;
+      }
+      dialog::backdrop {
+        background: #0c2238bf;
+      }
+      dialog img {
+        display: block;
+        width: 100%;
+      }
+      dialog button {
+        position: sticky;
+        top: 8px;
+        float: right;
+        margin: 8px;
+        color: white;
+        background: var(--ink);
+      }
+      @media (max-width: 750px) {
+        header > div {
+          gap: 0;
+          padding: 12px 0;
+        }
+        header small {
+          display: none;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .tabs {
+          width: 100%;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+        }
+        button {
+          font-size: 13px;
+          padding: 8px 4px;
+        }
+        .pages {
+          gap: 8px;
+        }
+        figcaption {
+          font-size: 13px;
+        }
+        figcaption small {
+          display: none;
+        }
+        .split {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .block {
+          padding: 17px 14px;
+        }
+        .toolbar {
+          gap: 9px;
+        }
+        h2 {
+          font-size: 20px;
+        }
+        th,
+        td {
+          padding: 8px 5px;
+          font-size: 13px;
+        }
+        p {
+          font-size: 14px;
+        }
+        h1 {
+          margin-top: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand"><b>D</b>DocMD Connect</div>
+        <small>本地改稿实测　/　Windows x64　·　1.1.0</small
+        ><a href="weekly-revised.docx" download>下载修订稿 ↓</a>
+      </div>
+    </header>
+    <main>
+      <h1>周报改了 13 处，排版保住了吗？</h1>
+      <p>
+        同一份模拟周报，按台账改动 5 处正文、8 个单元格。下面的页面由 Microsoft Word 16.0
+        实际打开并导出。
+      </p>
+      <div class="row toolbar">
+        <div class="tabs" aria-label="对照方式">
+          <button data-tab="0" aria-pressed="true">原稿与修订</button
+          ><button data-tab="1" aria-pressed="false">重新排版</button
+          ><button data-tab="2" aria-pressed="false">横版附页</button>
+        </div>
+        <label class="legend"><input id="toggle" type="checkbox" checked />标出修改位置</label>
+      </div>
+      <p id="note" role="status"></p>
+      <div class="pages">
+        <figure>
+          <figcaption><span id="a"></span><small>点击放大</small></figcaption>
+          <button class="page" id="left"><img alt="左侧 Word 页面" src="original-1.png" /></button>
+        </figure>
+        <figure>
+          <figcaption><span id="b"></span><small>点击放大</small></figcaption>
+          <button class="page" id="right"><img alt="右侧 Word 页面" src="revised-1.png" /></button>
+        </figure>
+      </div>
+      <div class="row">
+        <small>着色区域是网页标注。下载的 Word 不含这些底色。</small
+        ><a href="../examples/weekly.docx" download>下载原稿 ↓</a>
+      </div>
+      <section class="block split">
+        <div>
+          <h2>合计正确，行数据也正确吗？</h2>
+          <p>
+            故意调换第一批和第三批的待复核数，合计仍然是
+            5。格式检查可以通过，按批次核对台账就能发现这两处错误。
+          </p>
+          <button id="ledger">试一下，把两行调换</button>
+          <p class="good" id="warning" role="status"></p>
+        </div>
+        <div>
+          <table>
+            <thead>
+              <tr>
+                <th>批次</th>
+                <th>已扫描</th>
+                <th>待复核</th>
+                <th>台账原值</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+            <tfoot>
+              <tr>
+                <td>合计</td>
+                <td>111</td>
+                <td>5</td>
+                <td>5</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="muted">
+            <a href="../examples/ledger.csv" download>示例台账</a>　·　<a
+              href="../examples/weekly.json"
+              download
+              >13 处修改请求</a
+            >　·　仅此周报使用专用业务规则
+          </p>
+        </div>
+      </section>
+      <section class="block">
+        <h2>放到真实文档里，结果怎样？</h2>
+        <p>
+          17 份本地文档中 1 份无正文。余下 16 份各改同一处可唯一定位的文字，原件包含 99 张表、14
+          张正文图片和 3 个公式。图片与公式集中在同一份文档。
+        </p>
+        <div style="overflow: auto; margin: 18px 0">
+          <table>
+            <thead>
+              <tr>
+                <th>操作</th>
+                <th>生成结果</th>
+                <th>文字相符</th>
+                <th>结构检查相符</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><em>DocMD 局部修改</em></td>
+                <td>16 / 16</td>
+                <td>16 / 16</td>
+                <td><em>16 / 16</em></td>
+              </tr>
+              <tr>
+                <td>DocMD 配对回写</td>
+                <td>16 / 16</td>
+                <td>16 / 16</td>
+                <td>11 / 16</td>
+              </tr>
+              <tr>
+                <td>普通 Markdown 重新排版</td>
+                <td>12 / 16</td>
+                <td>11 / 16</td>
+                <td>0 / 16</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          独立脚本核对正文、块顺序、表格、页面设置、页眉页脚、图片、公式、链接和书签等 13
+          项。配对回写出现公式空格、链接结构和页脚空段的差异。重新排版组有 4
+          份未通过内置检查。此表比较同一引擎的三种操作。
+        </p>
+        <p class="muted">
+          局部修改还逐字节对照了所有非正文部件。XML
+          结构检查不能保证任意文档的分页和视觉效果不变。上面的 Word 实机对照采用自制周报。
+        </p>
+      </section>
+      <section class="block split">
+        <div>
+          <h3>改稿指令执行</h3>
+          <div class="stat">1,463 / 1,463</div>
+          <p>
+            把 1,325 对中文纠错和 138 对英文修订写入 30
+            份格式化测试文档，再回放目标改动。逐句比对通过，未改部分和格式标记核对一致。
+          </p>
+          <p class="muted">
+            测试使用已知答案，没有调用模型。英文集另有 30 组未变化、20 组文本为空，已排除。
+          </p>
+        </div>
+        <div>
+          <h3>只读 Markdown 的输入量</h3>
+          <div class="stat">减少 67.60% – 73.32%</div>
+          <p>相对完整 .docmd，16 份非空文档的总输入量</p>
+          <div class="meter"><span style="width: 26.68%"></span></div>
+          <small>o200k_base　464,406 → 123,894 token</small>
+          <div class="meter"><span style="width: 32.4%"></span></div>
+          <small>cl100k_base　504,112 → 163,356 token</small>
+          <p class="muted">
+            只计算文件文本，未包含工具定义、提示词、输出和多轮调用。实际费用取决于客户端。
+          </p>
+        </div>
+      </section>
+      <footer>
+        <span>DocMD Connect · 本地生成的样例与脱敏汇总</span
+        ><a href="verification.md">复现方法和限制</a>
+      </footer>
+    </main>
+    <dialog id="zoom" aria-label="页面放大">
+      <button id="close">关闭 ×</button><img alt="放大后的 Word 页面" />
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const views = [
+        [
+          '上周原稿',
+          '局部修改后',
+          'original-1.png',
+          'revised-1.png',
+          '留意页眉、表格底色、公式 n + 2 和页脚。两份都是 1 页，Word 中公式仍可编辑。',
+        ],
+        [
+          '普通 Markdown 新建 Word',
+          '保留原稿的局部修改',
+          'plain-1.png',
+          'revised-1.png',
+          '两份正文内容相同。左侧按默认样式新建，原稿的页眉、页脚和表格样式已改变。右侧保留了这份样稿的原排版。',
+        ],
+        [
+          '原稿第 2 页',
+          '修订后第 2 页',
+          'complex-2.png',
+          'complex-revised-2.png',
+          '给样稿加上含图片的横向附页，再只改第 1 页。两份文件仍有 2 节、2 页、1 张图片。第 2 页按同一分辨率渲染后，PNG 的 SHA-256 一致。',
+        ],
+      ]
+      const spots = [
+        [10.7, 12.9, 53, 1.9],
+        [10.7, 19.9, 48, 1.9],
+        [52.3, 34.3, 8.8, 2],
+        [73, 34.3, 8.8, 2],
+        [52.3, 37.9, 8.8, 2],
+        [73, 37.9, 8.8, 2],
+        [52.3, 41.5, 8.8, 2],
+        [73, 41.5, 8.8, 2],
+        [52.3, 45.1, 8.8, 2],
+        [73, 45.1, 8.8, 2],
+        [10.7, 53, 49, 1.9],
+        [10.7, 56.5, 42, 1.9],
+        [10.7, 63.5, 43, 1.9],
+      ]
+      for (const frame of [$('left'), $('right')]) {
+        for (const [x, y, w, h] of spots) {
+          const m = document.createElement('i')
+          m.style.cssText = 'left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%'
+          frame.append(m)
+        }
+        frame.onclick = () => {
+          const img = $('zoom').querySelector('img')
+          img.src = frame.querySelector('img').src
+          $('zoom').showModal()
+          $('zoom').scrollTop = 0
+        }
+      }
+      $('close').onclick = () => $('zoom').close()
+      $('zoom').onclick = (e) => {
+        if (e.target === $('zoom')) $('zoom').close()
+      }
+      let tab = 0
+      function draw() {
+        const [a, b, img1, img2, note] = views[tab]
+        $('a').textContent = a
+        $('b').textContent = b
+        $('note').textContent = note
+        $('left').querySelector('img').src = img1
+        $('right').querySelector('img').src = img2
+        $('toggle').disabled = tab !== 0
+        document.querySelector('.legend').style.visibility = tab === 0 ? 'visible' : 'hidden'
+        for (const btn of document.querySelectorAll('[data-tab]'))
+          btn.setAttribute('aria-pressed', String(+btn.dataset.tab === tab))
+        document
+          .querySelector('.pages')
+          .classList.toggle('plain', tab !== 0 || !$('toggle').checked)
+      }
+      $('toggle').onchange = draw
+      for (const b of document.querySelectorAll('[data-tab]'))
+        b.onclick = () => {
+          tab = +b.dataset.tab
+          draw()
+        }
+      let swapped = false
+      function ledger() {
+        const items = [
+          ['第一批', 48, swapped ? 1 : 2, 2],
+          ['第二批', 38, 2, 2],
+          ['第三批', 25, swapped ? 2 : 1, 1],
+        ]
+        $('rows').replaceChildren()
+        for (const row of items) {
+          const tr = document.createElement('tr')
+          row.forEach((value, i) => {
+            const td = document.createElement('td')
+            td.textContent = value
+            if (i === 2 && row[2] !== row[3]) td.className = 'bad'
+            tr.append(td)
+          })
+          $('rows').append(tr)
+        }
+        $('ledger').textContent = swapped ? '恢复核对后的数据' : '试一下，把两行调换'
+        $('warning').className = swapped ? 'bad' : 'good'
+        $('warning').textContent = swapped
+          ? '发现 2 处差异。第一批应为 2，第三批应为 1。'
+          : '3 批数据均与台账一致。'
+      }
+      $('ledger').onclick = () => {
+        swapped = !swapped
+        ledger()
+      }
+      draw()
+      ledger()
+    </script>
+  </body>
+</html>

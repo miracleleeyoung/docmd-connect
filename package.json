@@ -1,0 +1,60 @@
+{
+  "name": "dsh-docmd",
+  "version": "1.1.0",
+  "description": "Word editing adapters for DeepSeek Harness, MCP and Agent Skills. Requires a separate local DocMD engine.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./index.js",
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "mcp.mjs",
+    "skills/docmd/scripts/*.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.3 <0.4.0"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.3 <0.4.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test test/contracts.test.mjs test/mcp.test.mjs test/adapter.test.mjs",
+    "test:engine": "node --test test/engine.test.mjs",
+    "test:all": "node --test test/*.test.mjs",
+    "sample": "node demo.mjs --sample",
+    "demo": "node demo.mjs",
+    "schemas": "node setup.mjs schemas",
+    "pack:plugin": "npm pack --offline --ignore-scripts"
+  },
+  "bin": {
+    "docmd-tool": "./skills/docmd/scripts/docmd.mjs",
+    "docmd-mcp": "./mcp.mjs"
+  },
+  "keywords": [
+    "docx",
+    "word",
+    "markdown",
+    "mcp",
+    "dsh",
+    "agent-skills"
+  ]
+}
