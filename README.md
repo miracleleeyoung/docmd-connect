@@ -28,11 +28,13 @@
 
 **合计对了，每行就一定对吗？** 在本地打开[交互对照页](docs/evidence.html)，调换第一批和第三批的待复核数。合计仍是 5，样例的逐行台账检查会指出两处错误。
 
-## 把这段话发给你的 AI
+## 在聊天里改 Word
 
-接入 DocMD 后，把 [weekly.docx](examples/weekly.docx) 和 [ledger.csv](examples/ledger.csv) 放在工作目录里，就可以这样说。
+把 [weekly.docx](examples/weekly.docx) 和 [ledger.csv](examples/ledger.csv) 放在同一个项目里。[首次接入](#接入你的-ai)后，每次改稿只需选中 DocMD，说出你想改的地方。
 
-> 用 DocMD 把 `weekly.docx` 导出成 Markdown。按 `ledger.csv` 更新三批数据、合计、完成率和预计工时。只改 Markdown，保留公式和表格结构。写回 `revised.docx`，核对每一行和正文里的数字，告诉我改了什么、哪些地方还需复核。
+> `@DocMD` 按 `ledger.csv` 更新 `weekly.docx`，核对每一批、合计、完成率和预计工时。保留排版和公式，另存为 `revised.docx`。
+
+在能访问本地项目的 [ChatGPT 桌面端](https://learn.chatgpt.com/docs/build-skills)，输入 `@` 并从技能列表选择 **DocMD**。在 Codex CLI 或 IDE 扩展里输入 `$docmd`，也可以用 `/skills` 选择。接着说同一句话即可。
 
 | 你手头的任务 | 交给 AI 的内容 | DocMD 负责的步骤 |
 | --- | --- | --- |
@@ -92,7 +94,24 @@ python -B -X utf8 test/check_weekly.py
 
 ## 接入你的 AI
 
-先让启动客户端的环境能找到本地引擎。运行 `node skills/docmd/scripts/docmd.mjs status` 检查版本。选择下方任一入口，把权限限定到要处理的工作目录。
+选择一种接入方式即可。实际改稿需要 Node.js 22+ 和本机的 DocMD Engine 1.1。仅授权要处理的项目目录。
+
+<details>
+<summary><strong>Agent Skill</strong> · 首次设置，直接解压即可</summary>
+
+将 `DocMD-Skill-1.1.0.zip` 里的整个 `docmd` 文件夹放到项目下的对应位置。每个项目只需放一次。若目录已存在，请先备份，避免覆盖。
+
+| 客户端 | 放好后应看到的文件 | 在聊天框里怎么用 |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/docmd/SKILL.md` | CLI 或 IDE 输入 `$docmd` 后描述任务 |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/docmd/SKILL.md` | 输入 `/docmd` 后描述任务 |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/docmd/SKILL.md` | 说「请用 docmd 修改周报」，用 `/skills list` 查看可用技能 |
+
+打开项目，先试一句「请用 DocMD 检查本机引擎版本，暂时不改文件」。找不到技能时重开项目会话。能选到技能但找不到引擎时，请检查[本地引擎设置](docs/tools.md#隐私与故障处理)。
+
+只有源码也可以[用脚本安装一次](docs/tools.md#从源码安装-skill)。移除时只移走对应的 `docmd` 文件夹。
+
+</details>
 
 <details>
 <summary><strong>DeepSeek Harness</strong> · 注册 8 个原生工具</summary>
@@ -103,20 +122,7 @@ python -B -X utf8 test/check_weekly.py
 dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-scripts
 ```
 
-完全重启 DSH，调用 `docmd_status`。移除插件可用 `dsh plugin --profile desktop remove dsh-docmd`。[DSH 插件文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
-
-</details>
-
-<details>
-<summary><strong>Agent Skill</strong> · Codex、Claude Code、Gemini CLI</summary>
-
-在仓库根目录执行，按需将 `codex` 替换为 `claude` 或 `gemini`。
-
-```powershell
-node setup.mjs skill --target codex --project 'C:\Work\Report'
-```
-
-安装位置分别为项目下的 `.agents/skills/docmd`、`.claude/skills/docmd` 或 `.gemini/skills/docmd`。已有不同文件时安装会停止。重开项目会话后即可使用。移除时仅移走对应的 `docmd` 子目录。
+完全重启 DSH，在对话框里说「请调用 `docmd_status` 检查引擎版本」。之后可直接说「用 DocMD 按台账更新周报」。移除插件可用 `dsh plugin --profile desktop remove dsh-docmd`。[DSH 插件文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
 
 </details>
 

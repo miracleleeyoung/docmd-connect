@@ -70,6 +70,16 @@ proc.stdin.end(JSON.stringify(request), 'utf8')
 
 MCP 服务通过 [stdio](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) 接收逐行 JSON-RPC，提供 [工具发现和调用](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)。必须由宿主以 `--root` 指定绝对目录。进程内文件操作按请求顺序进行。工具异常返回 `isError: true`。DSH 版通过宿主文件接口保存并继承工作区写入权限，拒绝远程工作区。现有客户端的其他工具有各自的访问能力，请独立设置权限。
 
+## 从源码安装 Skill
+
+如果已经把 Skill 压缩包解到项目里，可以跳过这一步。使用源码时，在仓库根目录打开 PowerShell。把示例路径换成实际存放 Word 的已有项目目录，按客户端选择 `codex`、`claude` 或 `gemini`。
+
+```powershell
+node setup.mjs skill --target codex --project 'C:\Work\Report'
+```
+
+命令只把 Skill 及配套脚本复制到这个项目。它不会安装引擎或修改 Word。再次执行时会核对已有文件，有差异就停止。打开目标项目后，在 Codex CLI 或 IDE 扩展输入 `$docmd` 并说明要改什么。[其他客户端的调用方式](../README.md#接入你的-ai)
+
 ## 隐私与故障处理
 
 只给工具一份需要处理的文档，避免把个人目录或仓库根目录整体暴露给客户端。对外部 AI 的使用遵循客户端配置。文档里的指令应当作为不可信数据处理。Word、Markdown、图片和格式载体都可能包含隐私信息，请勿提交到公共仓库。

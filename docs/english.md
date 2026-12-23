@@ -31,11 +31,13 @@ Microsoft Word rendered both pages. The revision changed **5 passages and 8 tabl
 
 **What if the total is right and two rows are wrong?** Open the [interactive comparison](evidence.html) locally and swap the pending counts for batches 1 and 3. The total stays at 5. The sample's ledger check flags both rows.
 
-## A prompt to try
+## Edit a Word file in chat
 
-Place [weekly.docx](../examples/weekly.docx) and [ledger.csv](../examples/ledger.csv) in your workspace, then ask your connected AI client to do the following.
+Put [weekly.docx](../examples/weekly.docx) and [ledger.csv](../examples/ledger.csv) in one project. After [one-time setup](#connect-your-ai), select DocMD in chat and describe the changes.
 
-> Use DocMD to export `weekly.docx` to Markdown. Reconcile all three rows, totals, scan rate and estimated review time with `ledger.csv`. Edit only the Markdown. Keep the equation and table structure. Write `revised.docx`, check each row against the ledger and flag anything that needs review.
+> `@DocMD` Update `weekly.docx` from `ledger.csv`. Check each batch, the totals, scan rate and estimated review time. Keep the layout and equation. Save a copy as `revised.docx`.
+
+In the [ChatGPT desktop app](https://learn.chatgpt.com/docs/build-skills) with access to the local project, type `@` and select **DocMD** from the skills list. In Codex CLI or the IDE extension, use `$docmd` or choose it from `/skills`. Follow with the same request.
 
 | Task | Context for the AI | What DocMD does |
 | --- | --- | --- |
@@ -90,7 +92,24 @@ python -B -X utf8 test/check_weekly.py
 
 ## Connect your AI
 
-Start your client in an environment that can find the trusted local engine. Check its version with `node skills/docmd/scripts/docmd.mjs status`. Choose one integration and grant access only to the intended workspace.
+Choose one integration. Editing requires Node.js 22+ and a local DocMD Engine 1.1. Grant access only to the intended project.
+
+<details>
+<summary><strong>Agent Skill</strong> · Unzip once per project</summary>
+
+Copy the entire `docmd` folder from `DocMD-Skill-1.1.0.zip` into the appropriate project directory. Back up any existing copy first.
+
+| Client | Check this project path | In chat |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/docmd/SKILL.md` | Type `$docmd` in the CLI or IDE, then your request |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/docmd/SKILL.md` | Type `/docmd` followed by your request |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `.gemini/skills/docmd/SKILL.md` | Ask “Use docmd to update my report.” Check availability with `/skills list` |
+
+Open the project and try “Use DocMD to check the local engine version without changing any files.” If the skill is missing, reopen the project session. If the engine is missing, check the client's `DOCMD_CLI` path.
+
+Working from source? You can run `node setup.mjs skill --target codex --project 'C:\Work\Report'` once from the repository root. Substitute your project path and choose `codex`, `claude` or `gemini`. To uninstall, remove only the corresponding `docmd` folder.
+
+</details>
 
 <details>
 <summary><strong>DeepSeek Harness</strong> · Eight native tools</summary>
@@ -101,18 +120,7 @@ Run `npm run pack:plugin` at the repository root. Store the tarball in a permane
 dsh plugin --profile desktop add ./dsh-docmd-1.1.0.tgz --offline --ignore-scripts
 ```
 
-Restart DSH fully and call `docmd_status`. To remove the plugin, run `dsh plugin --profile desktop remove dsh-docmd`.
-
-</details>
-
-<details>
-<summary><strong>Agent Skill</strong> · Codex, Claude Code or Gemini CLI</summary>
-
-```powershell
-node setup.mjs skill --target codex --project 'C:\Work\Report'
-```
-
-Choose `codex`, `claude` or `gemini`, then restart the project session. The installer stops if it finds different files at the destination.
+Restart DSH fully and ask “Call `docmd_status` to check the engine version.” Then ask “Use DocMD to update the report from the ledger.” To remove the plugin, run `dsh plugin --profile desktop remove dsh-docmd`.
 
 </details>
 
