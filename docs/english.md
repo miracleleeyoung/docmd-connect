@@ -1,6 +1,8 @@
 # DocMD · Edit Word with fewer tokens
 
-**Spend fewer tokens editing Word and get a Word file back.** Use your usual AI client. DocMD saves a new `.docx` on your computer and keeps the original.
+**Spend fewer tokens editing Word and get a Word file back.** A Word file contains text, styles, headers and footers, tables, and equations. DocMD separates these into two layers. Its intermediate `.docmd` format and companion assets keep the document structure and layout on your computer. The AI works on a Markdown file with the headings, paragraphs and table content it needs to follow the text.
+
+This gives the AI more room in its context for your writing, facts and figures. DocMD applies the edits locally and saves a new `.docx`. Save legacy `.doc` files as `.docx` before using DocMD.
 
 The same weekly report took **7,801 tokens** to read and return as full Word body XML. With DocMD, the original and revised Markdown took **559 tokens, 92.8% fewer**. Fewer input and output tokens cost less on usage-based plans. They also leave room in the conversation for your instructions, data and reference documents.
 

@@ -4,9 +4,18 @@
 
 [下载 / Download](#下载) · [安装 / Install](#安装) · [周报示例 / Try it](#试试这份周报) · [Releases](https://github.com/miracleleeyoung/docmd-connect/releases) · [English-only guide](docs/english.md)
 
-把 Word 交给你平时用的 AI。改几个数字，DocMD 只让 AI 读相关段落或表格行。通篇润色时，AI 编辑 Markdown，DocMD 在本机按原稿版式写回一份新的 `.docx`。
+Word 把正文、样式、页眉页脚、表格和公式放在同一个文件里。DocMD 把它拆成两层，用自己定义的 `.docmd` 中间格式保存 Word 的结构和版式，把需要改的内容交给 AI。
 
-Use the AI client you already have. For small edits, DocMD gives it just the relevant text or table rows. For a rewrite, it gives the client Markdown and saves the edited text back into a new `.docx` on your computer.
+A Word file bundles its text with styles, headers and footers, tables, and equations. DocMD separates the editable content from the document structure and layout using its own intermediate format.
+
+| 文件 / File | 用途 / Purpose |
+| --- | --- |
+| `.docmd`（含配套附件 / with companion assets） | 在本机保留结构和版式 / Keeps the document structure and layout locally |
+| Markdown（`.md`） | 给 AI 改文字和表格内容 / Gives AI the text and table contents to edit |
+
+Markdown 用易读的文本表达标题、段落和表格。AI 少读写排版标记，可以专心理解上下文、润色文字和核对数字。改完后，DocMD 在本机将修改写回一份新的 `.docx`。
+
+Markdown gives the AI readable headings, paragraphs and tables. With less formatting markup to read and write, it has more room for the writing, facts and figures. DocMD applies the changes locally and saves a new `.docx`.
 
 | 同一份周报 / Same weekly report | 读入 / Input | 返回 / Output | 合计 / Total |
 | --- | ---: | ---: | ---: |
@@ -71,6 +80,7 @@ If you know the phrase to edit, look it up first. Across 16 documents, full read
 
 ## 适用范围
 
+- DocMD 直接处理 `.docx`。旧式 `.doc` 请先另存为 `.docx`。 DocMD works with `.docx` files. Save legacy `.doc` files as `.docx` first.
 - 局部改动优先用精确替换。大段重写后，打开新稿核对分页、链接和公式。 Use targeted edits for small changes. After a substantial rewrite, check pagination, links and equations. [测试 / Tests](docs/verification.md)
 - DocMD 在本机处理 Word。你所用的 AI 客户端可能将读取的片段发给模型服务商。 DocMD processes Word locally. Your AI client may send excerpts to its model provider. [隐私 / Privacy](SECURITY.md)
 - 插件和适配器采用 MIT 许可。完整包内的引擎、启动程序和第三方组件适用包内条款，见 `NOTICE.txt`。 Plugins and adapters use the MIT license. The bundled engine, launchers and dependencies have their own terms in `NOTICE.txt`. [MIT](LICENSE)
