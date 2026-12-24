@@ -1,4 +1,4 @@
-# DocMD Connect
+# DocMD · Edit Word with fewer tokens
 
 **Spend fewer tokens editing Word and get a Word file back.** Use your usual AI client. DocMD saves a new `.docx` on your computer and keeps the original.
 

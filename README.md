@@ -1,64 +1,78 @@
-# DocMD Connect
+# DocMD · AI 改 Word，少花 Token
 
-**用更少的 Token 改 Word，改完还是 Word。** 用你平时的 AI，DocMD 在本机另存一份 `.docx`，保留原稿。
+**Edit Word with AI. Spend fewer tokens.**
 
-同一份周报，读写完整 Word 正文 XML 要 **7,801 Token**，用 DocMD 交给 AI 的原稿和改稿 Markdown 合计只要 **559 Token，少了 92.8%**。按量付费时，少读、少写的 Token 都能省费用。做长文或多轮改稿，也能把更多上下文留给台账、参考资料和改稿要求。
+[下载 / Download](#下载) · [安装 / Install](#安装) · [周报示例 / Try it](#试试这份周报) · [Releases](https://github.com/miracleleeyoung/docmd-connect/releases) · [English-only guide](docs/english.md)
 
-- **更新报告和表格**　要改几处数字，AI 读相关行和段落，DocMD 把改动写进原稿的副本。下周换一张台账，同一份模板可以接着用。
-- **润色长文**　AI 处理 Markdown，本机保留样式、图片、公式等格式信息，再把新文字写回 Word，省去从头重排的活儿。
+把 Word 交给你平时用的 AI。改几个数字，DocMD 只让 AI 读相关段落或表格行。通篇润色时，AI 编辑 Markdown，DocMD 在本机按原稿版式写回一份新的 `.docx`。
 
-*92.8% 是本页周报的文档文本量对照，按 `o200k_base` 统计输入和输出。实际账单取决于客户端如何读取附件、提示词和模型单价。* [计数方法和原始文件](docs/verification.md#同一份周报的读写对照)
+Use the AI client you already have. For small edits, DocMD gives it just the relevant text or table rows. For a rewrite, it gives the client Markdown and saves the edited text back into a new `.docx` on your computer.
 
-[下载](#下载) · [试试这份周报](#试试这份周报) · [安装说明](docs/install.md) · [更新记录](https://github.com/miracleleeyoung/docmd-connect/releases) · [English](docs/english.md)
+| 同一份周报 / Same weekly report | 读入 / Input | 返回 / Output | 合计 / Total |
+| --- | ---: | ---: | ---: |
+| 完整 Word 正文 XML / Full Word body XML | 3,899 | 3,902 | 7,801 |
+| DocMD Markdown | 278 | 281 | **559 · −92.8%** |
+
+按量付费时，少读、少写就能少花钱。长文和多轮修改也能给台账、参考资料和要求留出更多上下文。原稿保留，固定的周报和报价单模板可以接着用。
+
+Fewer tokens can lower usage-based costs and leave more room for instructions, spreadsheets and reference material. Your original stays intact, ready to reuse as next week's template.
+
+*以上按 `o200k_base` 统计周报原稿和改稿的文档文本。实际费用取决于客户端如何读取文件、提示词和模型价格。*\
+*Counts cover the original and revised document text in this sample. Actual costs depend on how the client reads files, the prompts and model pricing.* [复算 / Reproduce](docs/verification.md#同一份周报的读写对照)
 
 ## 下载
 
-按客户端和系统选**一个包**就够了。都带本地引擎，无需另装 Word、Python 或 Node.js，也不用注册 DocMD 账号。
+按客户端和系统选**一个包**。每个包都带本地引擎，无需另装 Word、Python 或 Node.js，也不用注册或联网激活。\
+Pick **one package** for your client and operating system. Each includes the local engine. No separate Word, Python or Node.js installation, account or online activation is required.
 
-| 用什么改稿 | Windows x64 | Linux x64 | Linux ARM64 |
+| 客户端 / Client | Windows x64 | Linux x64 | Linux ARM64 |
 | --- | --- | --- | --- |
 | Codex、Claude Code、Gemini CLI | [Skill](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Skill-1.1.0-win-x64.zip) | [Skill](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Skill-1.1.0-linux-x64.tar.gz) | [Skill](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Skill-1.1.0-linux-arm64.tar.gz) |
-| DeepSeek Harness | [插件](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/dsh-docmd-1.1.0-win-x64.tgz) | [插件](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/dsh-docmd-1.1.0-linux-x64.tgz) | [插件](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/dsh-docmd-1.1.0-linux-arm64.tgz) |
-| 支持本地扩展的客户端 | [MCPB](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-MCP-1.1.0-win-x64.mcpb) | [MCPB](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-MCP-1.1.0-linux-x64.mcpb) | [MCPB](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-MCP-1.1.0-linux-arm64.mcpb) |
-| 其他 MCP 客户端或命令行 | [Tools](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Tools-1.1.0-win-x64.zip) | [Tools](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Tools-1.1.0-linux-x64.tar.gz) | [Tools](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Tools-1.1.0-linux-arm64.tar.gz) |
+| DeepSeek Harness | [Plugin](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/dsh-docmd-1.1.0-win-x64.tgz) | [Plugin](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/dsh-docmd-1.1.0-linux-x64.tgz) | [Plugin](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/dsh-docmd-1.1.0-linux-arm64.tgz) |
+| 本地扩展 / Local extension | [MCPB](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-MCP-1.1.0-win-x64.mcpb) | [MCPB](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-MCP-1.1.0-linux-x64.mcpb) | [MCPB](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-MCP-1.1.0-linux-arm64.mcpb) |
+| 通用 MCP / CLI | [Tools](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Tools-1.1.0-win-x64.zip) | [Tools](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Tools-1.1.0-linux-x64.tar.gz) | [Tools](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Tools-1.1.0-linux-arm64.tar.gz) |
 
-普通 Intel 或 AMD 电脑选 x64。Linux 在终端运行 `uname -m`，显示 `aarch64` 就选 ARM64。若工具运行在远程机器上，按那台机器的系统选。
+Linux 上运行 `uname -m`，`x86_64` 选 x64，`aarch64` 选 ARM64。\
+On Linux, run `uname -m`. Choose x64 for `x86_64` or ARM64 for `aarch64`.
 
 ## 安装
 
-**Codex、Claude Code、Gemini CLI**　解压 Skill，把整个 `docmd` 文件夹放到项目里的对应目录。目录不存在就新建，然后重新打开项目。
+**Skill**　解压后，把整个 `docmd` 文件夹放到项目里对应的目录，再新开会话。Linux 用 `tar -xzf` 解压以保留执行权限。\
+Extract the whole `docmd` folder into the corresponding project directory, then start a new session. On Linux, use `tar -xzf` to preserve executable permissions.
 
-| 客户端 | 放到哪里 | 怎么调用 |
+| 客户端 / Client | 项目目录 / Project path | 调用 / Invoke |
 | --- | --- | --- |
-| Codex | `.agents/skills/` | 在技能列表选 DocMD，或输入 `$docmd` |
-| Claude Code | `.claude/skills/` | 输入 `/docmd` |
-| Gemini CLI | `.gemini/skills/` | 说「用 docmd 改这份周报」 |
+| Codex | `.agents/skills/` | 选 DocMD / Select DocMD or type `$docmd` |
+| Claude Code | `.claude/skills/` | `/docmd` |
+| Gemini CLI | `.gemini/skills/` | 「用 DocMD 改这份周报」 / “Use DocMD to edit this report” |
 
-**DeepSeek Harness**　保留下载的 `.tgz`，退出 DSH，在文件所在目录运行[对应系统的安装命令](docs/install.md#deepseek-harness)。重启 DSH 后就可以改稿了。
-
-**Claude 桌面端**　在扩展的高级设置里选择「安装扩展」，导入 `.mcpb` 文件，再选一个存放文档的目录。Linux 的 MCPB 包供支持本地扩展的客户端使用。
-
-**其他 MCP 客户端或命令行**　解压 Tools，可以[生成 MCP 配置或试改一个单元格](docs/install.md#tools)。
+- **DeepSeek Harness**　退出 DSH，保留原始 `.tgz`，按系统运行安装命令，再重启。 Quit DSH, install the original `.tgz` with the command for your system, then restart. [安装命令 / Install commands](docs/install.md#deepseek-harness)
+- **MCPB**　在支持本地扩展的客户端导入 `.mcpb`，选一个文档目录。 Import the `.mcpb` in a client that supports local extensions and choose a document folder. [扩展说明 / Extension setup](docs/install.md#mcpb)
+- **Tools**　解压即可用命令行编辑，或生成本地 MCP 配置。 Extract the archive to use the command line or print a local MCP configuration. [命令与配置 / Commands and setup](docs/install.md#tools)
 
 ## 试试这份周报
 
-[下载周报和台账](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Example-1.1.0.zip)，解压到同一个项目里，选中 DocMD 后发这句话。
+把周报和 CSV 台账解压到同一个项目，选中 DocMD，把下面这句话发给你的 AI。\
+Extract the report and CSV ledger into the same project, select DocMD and give your assistant this prompt. [下载两份文件 / Download both files](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/DocMD-Example-1.1.0.zip)
 
-> 按 ledger.csv 更新 weekly.docx，逐行核对各批次和合计，同步正文里的数字，保留表格和公式，另存为 revised.docx。
+> 按 ledger.csv 更新 weekly.docx，逐行核对批次和合计，同步正文里的数字，保留表格和公式，另存为 revised.docx。
+>
+> Update weekly.docx from ledger.csv. Check each batch and the totals, update the figures in the text, keep the table and equation, and save as revised.docx.
 
-| [上周的原稿](examples/weekly.docx) | [更新后的 Word](docs/weekly-revised.docx) |
+| [原稿 / Original](examples/weekly.docx) | [新稿 / Edited Word file](docs/weekly-revised.docx) |
 | --- | --- |
-| [![原稿，完成率 80%，12 份待复核](docs/original-1.png)](examples/weekly.docx) | [![新稿，完成率 92.5%，5 份待复核](docs/revised-1.png)](docs/weekly-revised.docx) |
+| [![原稿完成率 80% / Original 80% complete](docs/original-1.png)](examples/weekly.docx) | [![新稿完成率 92.5% / Revised 92.5% complete](docs/revised-1.png)](docs/weekly-revised.docx) |
 
-台账里一共 120 份档案，已扫描 111 份，完成率 **92.5%**。还有 5 份待复核，代入原稿里的公式 `n + 2`，预计需要 **7 小时**。对照稿改了 5 处正文、8 个单元格，保留了表格、页眉页脚和可编辑公式。
+新稿应有 111 份已扫描、5 份待复核，完成率 **92.5%**，预计 **7 小时**。对照稿改了 5 处正文和 8 个单元格，保留了表格、页眉页脚及可编辑公式。\
+The updated figures are 111 scanned, 5 awaiting review, **92.5%** complete and **7 hours** of work remaining. The reference edit changed five passages and eight cells while keeping the table, header, footer and editable equation.
 
-如果已经知道要改哪个短语，还可以先按关键词读上下文。用 16 份文档各找一个已知短语，工具返回的文本从逐页读完的 **118,715 Token** 降到 **5,525 Token**。短文或需要全文审阅的任务，收益会不同。[逐份测试结果](docs/verification.md#按关键词读取)
+已知要改哪个词时，还可以按关键词读。在 16 份文档的定位测试里，工具返回量从逐页读完的 **118,715 Token** 降到 **5,525 Token**。\
+If you know the phrase to edit, look it up first. Across 16 documents, full reads returned **118,715 tokens** and targeted lookups returned **5,525 tokens**. [逐份结果 / Results by document](docs/verification.md#按关键词读取)
 
 ## 适用范围
 
-- 改数字或短句时，优先让 DocMD 精确替换。整段重写可能改变分页、链接或公式，交付前打开新稿看一遍。[文档测试结果](docs/verification.md)
-- 文件由本机引擎处理。你使用的 AI 客户端可能把读取的片段发给模型服务商。请只授权这次要改的文档目录。[数据与隐私](SECURITY.md)
+- 局部改动优先用精确替换。大段重写后，打开新稿核对分页、链接和公式。 Use targeted edits for small changes. After a substantial rewrite, check pagination, links and equations. [测试 / Tests](docs/verification.md)
+- DocMD 在本机处理 Word。你所用的 AI 客户端可能将读取的片段发给模型服务商。 DocMD processes Word locally. Your AI client may send excerpts to its model provider. [隐私 / Privacy](SECURITY.md)
+- 插件和适配器采用 MIT 许可。完整包内的引擎、启动程序和第三方组件适用包内条款，见 `NOTICE.txt`。 Plugins and adapters use the MIT license. The bundled engine, launchers and dependencies have their own terms in `NOTICE.txt`. [MIT](LICENSE)
 
-插件、Skill、MCP 和命令行适配器按 [MIT](LICENSE) 开源。完整包里的引擎和启动程序另有使用条款，见包内 `NOTICE.txt`。GitHub 的 `Source code` 只包含仓库源码。
-
-[参与开发](CONTRIBUTING.md) · [工具参数](docs/tools.md) · [下载校验值](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/SHA256SUMS.txt)
+[贡献 / Contributing](CONTRIBUTING.md) · [工具参数 / Tool reference](docs/tools.md) · [下载校验值 / Checksums](https://github.com/miracleleeyoung/docmd-connect/releases/download/v1.1.0/SHA256SUMS.txt)
