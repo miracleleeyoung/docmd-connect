@@ -1,5 +1,22 @@
 # DocMD · AI 改 Word，少花 Token
 
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 10}}}%%
+flowchart TB
+    original["Word 原稿<br/>Original .docx"] --> exportDoc["DocMD 拆分 · Export"]
+    exportDoc --> carrier[".docmd + 附件<br/>格式留在本机 · Layout stays local"]
+    exportDoc --> markdown[".md · Markdown<br/>正文和表格 · Text and tables"]
+    markdown --> edit["AI 只改 .md<br/>AI edits Markdown only"]
+    carrier --> applyDoc["DocMD 合并回写 · Apply"]
+    edit -->|"改后的 .md · Edited .md"| applyDoc
+    applyDoc --> revised["Word 新稿<br/>Revised .docx"]
+
+    classDef format fill:#eaf3ff,stroke:#4373a9,color:#14263c
+    classDef textEdit fill:#e5f6ed,stroke:#277753,color:#123b2b
+    class carrier format
+    class markdown,edit textEdit
+```
+
 **Edit Word with AI. Spend fewer tokens.**
 
 [下载 / Download](#下载) · [安装 / Install](#安装) · [周报示例 / Try it](#试试这份周报) · [Releases](https://github.com/miracleleeyoung/docmd-connect/releases) · [English-only guide](docs/english.md)
