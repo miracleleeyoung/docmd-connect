@@ -16,6 +16,7 @@ release/
 *.bundle
 *.tar
 *.tar.gz
+*.mcpb
 .DS_Store
 Thumbs.db
 
@@ -47,6 +48,8 @@ platform/
 *.msi
 *.dll
 *.pyd
+*.so
+*.dylib
 
 # Only the synthetic report and its verified result belong here.
 DocMD-周报体验-*/

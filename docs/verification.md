@@ -2,7 +2,21 @@
 
 [本地打开图文对照](evidence.html) · [机器可读汇总](results.json) · [周报原稿](../examples/weekly.docx) · [修订稿](weekly-revised.docx)
 
-**适合优先推广的场景是按明确指令修改原有 Word，尤其是更新报告中的数字、表格或一小段文字。** 大幅重写仍有排版差异。所有改稿使用已知答案或预先编写的请求，未向模型发送任何文档。结果衡量工具执行，模型的理解能力和事实正确率需要单独评估。
+我们用写好的修改请求生成新稿，再对照原件和预期结果。局部替换的结果最稳定。整篇导出再回写时，16 份文档里有 5 份出现了公式空格、链接结构或页脚等差异。测试没有调用模型，无法据此判断 AI 是否理解了改稿要求。
+
+## 完整包实测
+
+用本次 Release 的 Tools 逐份导出 Word，选取原文与 Markdown 中都只出现一次的短语做一次精确修改。用独立的 XML 读取程序核对文字、表格、分节、图片、公式等 13 项信息，再核对其余标记和部件。原件摘要均未变。
+
+| 运行环境 | 导出成功 | 有合适目标且通过修改核对 | 缺少正文 | 无唯一目标 |
+| --- | ---: | ---: | ---: | ---: |
+| Windows x64 | 59/59 | 39/39 | 15 | 5 |
+| Debian 12 x64 虚拟机 | 42/42 | 23/23 | 14 | 5 |
+| Debian 12 ARM64 虚拟机 | 42/42 | 23/23 | 14 | 5 |
+
+三组都用到下文的 41 份公开样例和 1 份周报，Windows 另有 17 份本地文档。没有合适目标的文件只测导出。同一份样本在不同平台重复测试，不合并计数。
+
+三个环境都运行了 Skill、DSH、MCPB 和 Tools。DSH 每组 17 项正常操作和 12 项预期拒绝符合预期。Windows 用临时配置安装并启动 DSH。Linux 在断网虚拟机里离线安装插件，使用 DSH 的工具注册与文件沙箱模块测试，未运行桌面界面。MCPB 已测试扩展配置、启动和工具调用，未在 Claude 桌面端手动安装。
 
 ## 同一份周报的读写对照
 
@@ -161,10 +175,10 @@ npm test
 python -B -X utf8 test/check_weekly.py
 ```
 
-第二组需要单独取得 DocMD Engine 1.1。请将示例路径改为本机路径。两个语料文件需从上文所列来源自行获取。脚本只读取本地文件并验证哈希。未配置引擎时，`test:engine` 会明确失败。
+第二组在 Windows x64 上运行。将 [Windows Skill](../README.md#下载) 解压到本机，按实际位置修改下面的路径。两个语料文件需从上文所列来源自行获取。脚本只读取本地文件并验证哈希。未配置引擎时，`test:engine` 会明确失败。
 
 ```powershell
-$env:DOCMD_CLI = 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'
+$env:DOCMD_CLI = 'C:\Tools\docmd\scripts\engine\DocMD.Cli.exe'
 npm run test:engine
 npm run demo
 python -B -X utf8 test/edge_cases.py

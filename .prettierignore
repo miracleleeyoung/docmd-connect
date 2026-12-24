@@ -8,3 +8,5 @@ examples/weekly.json
 # Preserve the measured Markdown payloads exactly.
 examples/draft.md
 examples/revised.md
+# This file must match the released adapter byte for byte.
+adapters/server.mjs

@@ -1,0 +1,36 @@
+{
+  "manifest_version": "0.3",
+  "name": "docmd",
+  "display_name": "DocMD · Word",
+  "version": "__VERSION__",
+  "author": {
+    "name": "DocMD"
+  },
+  "description": "Edit local Word text and tables, preview changes, and save a new .docx. 本地修改 Word、核对表格、另存新稿。",
+  "long_description": "For __TARGET__. Choose only the folder of documents you want to edit. The included engine works locally. Content read by the AI client is subject to that client’s privacy settings. No DocMD account or API key is needed.",
+  "compatibility": {
+    "platforms": [
+      "__OS__"
+    ]
+  },
+  "server": {
+    "type": "binary",
+    "entry_point": "__LAUNCHER__",
+    "mcp_config": {
+      "command": "${__dirname}/__LAUNCHER__",
+      "args": [
+        "--root",
+        "${user_config.workspace}"
+      ]
+    }
+  },
+  "tools": "__TOOLS__",
+  "user_config": {
+    "workspace": {
+      "type": "directory",
+      "title": "Word 文档目录 · Document folder",
+      "required": true,
+      "description": "选择本次要处理的本地项目文件夹。避免选择磁盘根目录、用户主目录或含其他敏感文件的目录。"
+    }
+  }
+}

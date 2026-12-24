@@ -14,6 +14,7 @@
 | `skills/docmd/scripts/bridge.mjs` | 编排一次请求，在保存前核对响应和改动计数 |
 | `skills/docmd/scripts/workspace.mjs`、`local.mjs` | 文件策略、暂存、版本复核、新文件发布和失败回滚 |
 | `skills/docmd/scripts/engine.mjs` | 查找可信程序、传递参数和解析进程结果 |
+| `adapters/`、`scripts/check_adapters.py` | 完整包的适配脚本、Skill 指令、扩展清单，以及逐文件比对工具 |
 | `examples/`、`docs/` | 可公开的合成周报、读取记录、渲染结果和测试说明 |
 | `test/`、`scripts/package_release.py` | 自动化测试、独立 XML 检查和离线打包 |
 
@@ -33,8 +34,10 @@ node setup.mjs schemas --dir ./build/schemas
 
 ## 引擎集成测试
 
+Windows x64 可以直接使用 [Skill 完整包](README.md#下载)里的引擎。假设解压到了 `C:\Tools`，在仓库根目录运行以下命令。
+
 ```powershell
-$env:DOCMD_CLI = 'C:\Tools\DocMD-Engine\DocMD.Cli.exe'
+$env:DOCMD_CLI = 'C:\Tools\docmd\scripts\engine\DocMD.Cli.exe'
 npm run test:engine
 npm run demo
 python -B -X utf8 test/edge_cases.py
@@ -48,7 +51,18 @@ python -B -X utf8 test/edge_cases.py
 - 可选工具为 Prettier 3.6.2 和 Ruff 0.14.10。用 `prettier --check "**/*.{js,mjs}" docs/evidence.html`、`ruff check scripts test` 和 `ruff format --check --line-length 100 scripts test` 核对。
 - 真实文档、工作区配置和令牌不要加入 Git。若修复误改问题，请加一个可公开的最小回归用例，检查输出及原件。问题报告参见 [SECURITY.md](SECURITY.md)。
 
-## 构建发布附件
+## 核对完整包里的开源代码
+
+在与下载版本一致的 Git 标签下运行检查。保留下载时的文件名，参数可以是一个或多个完整包。
+
+```sh
+python -B -X utf8 scripts/check_adapters.py DocMD-Skill-1.1.0-win-x64.zip
+python -B -X utf8 scripts/check_adapters.py dsh-docmd-1.1.0-linux-x64.tgz
+```
+
+检查程序只读归档，不执行其中的程序。它根据目标平台生成预期的适配脚本、命令行帮助和客户端配置，逐字节比对相应文件与 MIT 许可。Windows x64 Skill 直接使用仓库的进程适配器，其他包用 `adapters/portable.mjs.in` 加上共享的响应解析函数。引擎、启动程序及运行库不在源码对照范围内。核对整包请用同一 Release 的 `SHA256SUMS.txt`。
+
+## 构建不含引擎的开发包
 
 需要 Git、Python 3.10+、Node.js 22+ 和 npm。以下命令只在本机检查和打包。
 
@@ -60,4 +74,4 @@ python -B -X utf8 scripts/package_release.py --out dist/release
 
 `--check --staged` 用于提交之前，检查 Git 索引里的确切内容。最后一条命令从 **HEAD** 构建，提交变更后再执行。它不会打包未跟踪的本地文件。输出有源码 ZIP、DSH tgz、独立 Skill ZIP、Tools ZIP 及 SHA-256 清单。目标存在不同内容时另选空目录。只需要 DSH 开发包时可执行 `npm run pack:plugin`，该命令直接读取当前工作树。
 
-项目没有自动发布任务。分发时请保留 MIT 许可，并在发布页注明实际文档操作需要单独取得引擎。
+这里生成的是供开发和测试使用的适配器。仓库根目录的 `package.json` 面向 Windows x64 上的独立引擎。日常使用请下载 [带引擎的完整包](README.md#下载)。分发适配器时请保留 MIT 许可。

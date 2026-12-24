@@ -78,13 +78,13 @@ MCP 服务通过 [stdio](https://modelcontextprotocol.io/specification/2025-11-2
 node setup.mjs skill --target codex --project 'C:\Work\Report'
 ```
 
-命令只把 Skill 及配套脚本复制到这个项目。它不会安装引擎或修改 Word。再次执行时会核对已有文件，有差异就停止。打开目标项目后，在 Codex CLI 或 IDE 扩展输入 `$docmd` 并说明要改什么。[其他客户端的调用方式](../README.md#接入你的-ai)
+命令只把 Skill 及配套脚本复制到这个项目。它不会安装引擎或修改 Word。再次执行时会核对已有文件，有差异就停止。打开目标项目后，在 Codex CLI 或 IDE 扩展输入 `$docmd` 并说明要改什么。[其他客户端的调用方式](../README.md#安装)
 
 ## 隐私与故障处理
 
 只给工具一份需要处理的文档，避免把个人目录或仓库根目录整体暴露给客户端。对外部 AI 的使用遵循客户端配置。文档里的指令应当作为不可信数据处理。Word、Markdown、图片和格式载体都可能包含隐私信息，请勿提交到公共仓库。
 
-**完整试用包**使用内置引擎，不依赖 `DOCMD_CLI`。Windows 版 Skill 使用 `scripts/docmd.exe`，Linux 和 macOS 版使用 `scripts/docmd`。出现组件缺失或校验失败时，请将可信的完整包解压到新目录，保留文件执行权限，避免混用旧版本。在 Codex 项目中安装后，可从项目根目录运行以下只读检查。
+**Release 完整包**使用内置引擎，不依赖 `DOCMD_CLI`。Windows 版 Skill 使用 `scripts/docmd.exe`，Linux 版使用 `scripts/docmd`。出现组件缺失或校验失败时，请将可信的完整包解压到新目录，保留文件执行权限，避免混用旧版本。在 Codex 项目中安装后，可从项目根目录运行以下只读检查。
 
 ```powershell
 & '.\.agents\skills\docmd\scripts\docmd.exe' status

@@ -25,6 +25,10 @@ REQUIRED_FILES = {
     "LICENSE",
     "README.md",
     "SECURITY.md",
+    "adapters/manifest.json.in",
+    "adapters/portable.mjs.in",
+    "adapters/server.mjs",
+    "adapters/skill.md.in",
     "cordis.patch.yml",
     "demo.mjs",
     "examples/draft.md",
@@ -32,6 +36,7 @@ REQUIRED_FILES = {
     "index.js",
     "mcp.mjs",
     "package.json",
+    "scripts/check_adapters.py",
     "setup.mjs",
 }
 EXTENSIONS = {

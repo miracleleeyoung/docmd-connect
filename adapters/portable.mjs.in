@@ -1,0 +1,72 @@
+// Packaged adapter. The OS, executable and entry point are fixed by the distribution.
+import { createHash } from 'node:crypto'
+import { execFile } from 'node:child_process'
+import { open, readFile, lstat } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import { promisify } from 'node:util'
+
+const run = promisify(execFile)
+const here = fileURLToPath(new URL('../', import.meta.url))
+const executable = path.join(here, 'engine', 'runtime', process.platform === 'win32' ? 'python.exe' : 'bin/python3.12')
+const argsPrefix = ['-I', '-B', '-S', '-X', 'utf8', '-c', "import os,sys;r=os.path.dirname(os.path.realpath(sys.executable));r=r if os.name=='nt' else os.path.dirname(r);sys.path[:0]=[os.path.join(r,'units'),os.path.join(r,'packages')];from _docmd_entry import main;raise SystemExit(main())"]
+let verified
+async function verifyBundle() {
+  if (process.platform !== '__OS__' || process.arch !== '__ARCH__') {
+    throw new Error('这个包适用于 __TARGET__。请改用与客户端系统及架构一致的 DocMD 包。')
+  }
+  try {
+    const files = JSON.parse(await readFile(new URL('./components.json', import.meta.url), 'utf8'))
+    if (!Array.isArray(files) || !files.some(([name])=>path.join(here,name)===executable)) throw new Error('manifest')
+    const block = Buffer.allocUnsafe(512 * 1024)
+    for (const [rel, size, sha] of files) {
+      if (!/^(engine|node|adapter)\//.test(rel) || rel.includes('\\') || rel.split('/').includes('..')) throw new Error('path')
+      const file = path.join(here, rel)
+      if (!(await lstat(file)).isFile()) throw new Error('missing')
+      const handle = await open(file, 'r')
+      try {
+        if ((await handle.stat()).size !== size) throw new Error('size')
+        const h = createHash('sha256')
+        for (;;) {
+          const {bytesRead} = await handle.read(block, 0, block.length, null)
+          if (!bytesRead) break
+          h.update(block.subarray(0, bytesRead))
+        }
+        if (h.digest('hex') !== sha) throw new Error('digest')
+      } finally {
+        await handle.close()
+      }
+    }
+  } catch {
+    throw new Error('DocMD 包内组件缺失或已变化。请把可信的完整包解压到新目录，避免混用版本。')
+  }
+}
+export async function invoke(args, cwd, signal) {
+  signal?.throwIfAborted()
+  if (!verified) verified = verifyBundle()
+  await verified
+  signal?.throwIfAborted()
+  // Pass only process settings needed to load the included runtime and stage local files.
+  const env = {}
+  for (const key of ['PATH','TEMP','TMP','TMPDIR','WINDIR','SYSTEMROOT','HOME','USERPROFILE',
+    'LOCALAPPDATA','LANG','LC_ALL','LC_CTYPE','TZ']) {
+    if (process.env[key]) env[key] = process.env[key]
+  }
+  let stdout
+  let failed = false
+  try {
+    const child = await run(executable, [...argsPrefix, ...args], {
+      cwd, env, signal, windowsHide: true, shell: false, encoding: 'utf8',
+      timeout: 365000, maxBuffer: 1024 * 1024
+    })
+    stdout = child.stdout
+  } catch (e) {
+    signal?.throwIfAborted()
+    if (e.code==='EACCES'||e.code==='EPERM') throw new Error('请检查客户端执行权限，并使用能保留执行位的解压工具。')
+    if (e.code==='ENOENT') throw new Error('DocMD 启动失败。请核对系统版本、架构和完整安装目录。')
+    if (!e.stdout) throw new Error('本地 DocMD 未完成，请检查运行环境、超时或文件大小。')
+    failed = true
+    stdout = e.stdout
+  }
+  return parseResponse(args[0], stdout, failed)
+}
