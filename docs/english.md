@@ -1,4 +1,4 @@
-# DocMD · Edit Word with fewer tokens
+# DocMD
 
 **Spend fewer tokens editing Word and get a Word file back.** A Word file contains text, styles, headers and footers, tables, and equations. DocMD separates these into two layers. Its intermediate `.docmd` format and companion assets keep the document structure and layout on your computer. The AI works on a Markdown file with the headings, paragraphs and table content it needs to follow the text.
 

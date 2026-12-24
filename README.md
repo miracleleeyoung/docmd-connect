@@ -1,4 +1,4 @@
-# DocMD · AI 改 Word，少花 Token
+# DocMD
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 10}}}%%
@@ -17,7 +17,8 @@ flowchart TB
     class markdown,edit textEdit
 ```
 
-**Edit Word with AI. Spend fewer tokens.**
+让 AI 用 Markdown 改稿，DocMD 把改好的文字写回 Word。\
+Your AI edits the Markdown. DocMD saves the changes back to Word.
 
 [下载 / Download](#下载) · [安装 / Install](#安装) · [周报示例 / Try it](#试试这份周报) · [Releases](https://github.com/miracleleeyoung/docmd-connect/releases) · [English-only guide](docs/english.md)
 
